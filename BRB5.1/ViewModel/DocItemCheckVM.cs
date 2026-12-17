@@ -142,9 +142,9 @@ namespace BRB6.ViewModel
             var xx = db.GetDocWares(DId, eTypeResult.All, eTypeOrder.Name);
             foreach (var el in xx)
             {
-                el.Quantity = el.IsInputQuantityInDB ? el.InputQuantity : el.QuantityOrder;
-                el.OnAutoSave = Save;
+                el.Quantity = el.IsInputQuantityInDB ? el.InputQuantity : el.QuantityOrder;                
                 el.InputQuantity = -1;
+                el.OnAutoSave = Save;
             }
             Wares = new ObservableCollection<DocWaresEx>(xx);
         }

@@ -24,6 +24,8 @@ namespace BRB6
             Config.SN = GetDeviceId();
             Config.Version = AppInfo.VersionString;
             Config.NativeBase = new Native();
+            Config.OSVersion = Build.VERSION.Release?? $"SDK=>{Build.VERSION.SdkInt}";
+            Config.DeviceName = DeviceInfo.Current.Name;
             //FileLogger.PathLog = Path.Combine(Config.PathDownloads, "Log");
             FileLogger.WriteLogMessage("Start", eTypeLog.Expanded);
             if (Config.IsCreateBroadcastReceiver) //|| Config.TypeScaner == eTypeScaner.BitaHC61

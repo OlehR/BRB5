@@ -47,6 +47,8 @@ namespace BL
         }
         public ObservableCollection<DocVM> SetColorType(IEnumerable<DocVM> pDocs)
         {
+            if (pDocs == null || !pDocs.Any())
+                return [];
             int index = 0;
             foreach (var pDoc in pDocs)
             {

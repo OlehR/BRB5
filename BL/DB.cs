@@ -557,7 +557,7 @@ alter TABLE DocWaresExpiration add DTInsert         TIMESTAMP;";
                       ,gw.NameGroup
                       ,w.codeunit, dws.CodeReason
                       ,w.Article, dws.ExtInfo
-                            ,case when dw1.numberdoc is null then 0 else 1 end  as IsInputQuantityInDB
+                            ,case when dw1.quantityinput=0>0 then 1 else 0 end  as IsInputQuantityInDB
                         ,(select  BarCode from BarCode bc where bc.CodeWares=w.codewares limit 1) as BarCode
                           from Doc d  
                           join DocWaresSample dws on d.numberdoc = dws.numberdoc and d.typedoc=dws.typedoc --and dws.codewares = w.codewares
@@ -1069,7 +1069,8 @@ and bc.BarCode=?
             {
                 if (pIsDelete)
                     db.Execute($"delete from DocWares where TypeDoc={pDW.TypeDoc} and NumberDoc='{pDW.NumberDoc}' and CodeWares={pDW.CodeWares}");
-
+                if (pDW.Quantity < 0)
+                    return true;
                 if (pDW.OrderDoc == 0)
                     pDW.OrderDoc = db.ExecuteScalar<int>($"select coalesce(max(OrderDoc),0)+1 from DocWares where TypeDoc={pDW.TypeDoc} and NumberDoc='{pDW.NumberDoc}'");
 

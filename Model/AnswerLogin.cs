@@ -21,6 +21,10 @@ namespace BRB5.Model
         public string SerialNumber { get; set; } = Config.SN;
         public string Version { get; set; } = Config.Version;
         public bool IsTest { get; set; } = Config.IsTest;
+        public string OSVersion { get; set; } = Config.OSVersion;
+        public string DeviceName { get; set; } = Config.DeviceName;
+        public string Model { get; set; } = Config.Model;
+        public string Manufacturer { get; set; } = Config.Manufacturer;
     }
 
     

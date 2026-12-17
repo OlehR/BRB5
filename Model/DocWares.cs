@@ -64,9 +64,9 @@ namespace BRB5.Model
         [JsonIgnore]
         public bool IsInputQuantityInDB { get; set; }
         [JsonIgnore]
-        public bool IsInputQuantity { get { return InputQuantity >= 0; } set {
+        public bool IsInputQuantity { get { return InputQuantity >= 0 || IsInputQuantityInDB; } set {
                 if (InputQuantity == Quantity && value) return;
-                if (value) InputQuantity = Quantity; else InputQuantity = -1; 
+                if (value) InputQuantity = Quantity; else { InputQuantity = -1; OnAutoSave?.Invoke(this);}
                 OnPropertyChanged(nameof(RowColor)); } }
         public int CodeReason { get; set; }
         public DateTime ExpirationDate { get; set; }
