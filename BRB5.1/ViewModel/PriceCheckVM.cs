@@ -157,13 +157,14 @@ namespace BRB6.ViewModel
         /// 0 - нічого , 1 - сканований цінник, 2 - сканований товар, 3 - штрихкод товату не підходить, 4 - цінник не підходить, 5 - успішно
         /// </summary>
         private eCheckWareScaned _IsWareScaned = eCheckWareScaned.Nothing;
-        public eCheckWareScaned IsWareScaned { get { return _IsWareScaned; } set { _IsWareScaned = value; OnPropertyChanged(nameof(ColorDoubleScan)); OnPropertyChanged(nameof(IsWareScaned)); /*OnPropertyChanged(nameof(ButtonDoubleScan));*/ OnPropertyChanged(nameof(MessageDoubleScan)); } }
+        public eCheckWareScaned IsWareScaned { get { return _IsWareScaned; } set { _IsWareScaned = value; OnPropertyChanged(nameof(IsVisButtonDoubleScan)); OnPropertyChanged(nameof(ColorDoubleScan)); OnPropertyChanged(nameof(IsWareScaned)); OnPropertyChanged(nameof(ButtonDoubleScan)); OnPropertyChanged(nameof(MessageDoubleScan)); } }
         public bool IsVisDoubleScan { get; set; }
         public bool IsVisDoubleScan2 { get { return IsVisDoubleScan || IsBadPrice; } }
+        public bool IsVisButtonDoubleScan { get { return IsVisDoubleScan && (IsWareScaned is eCheckWareScaned.WareScaned or eCheckWareScaned.PriceTagScaned or eCheckWareScaned.WareNotFit or eCheckWareScaned.PriceTagNotFit); } }
         public bool IsVisBarcode { get { return !IsVisDoubleScan; } }
         // private string _MessageDoubleScan;
         public string MessageDoubleScan { get { return EnumMethods.GetDescription(WP?.StateDoubleScan ?? eCheckWareScaned.Success); } } //set {  OnPropertyChanged(nameof(MessageDoubleScan)); } }
-        //public string ButtonDoubleScan { get { return IsWareScaned == eCheckWareScaned.Nothing || IsWareScaned == eCheckWareScaned.Success ? "" :  IsWareScaned == eCheckWareScaned.WareScaned || IsWareScaned == eCheckWareScaned.PriceTagNotFit ? "Відсутній ціник" : "Відсутній товар"; } }
+        public string ButtonDoubleScan { get { return IsWareScaned == eCheckWareScaned.Nothing || IsWareScaned == eCheckWareScaned.Success ? "" :  IsWareScaned == eCheckWareScaned.WareScaned || IsWareScaned == eCheckWareScaned.PriceTagNotFit ? "Відсутній ціник" : "Відсутній товар"; } }
         public string ColorDoubleScan
         {
             get
