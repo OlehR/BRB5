@@ -29,7 +29,6 @@ namespace BRB6
         public PriceCheckSim23(TypeDoc pTypeDoc)
         {
             InitializeComponent();
-            NokeyBoard();
             NavigationPage.SetHasNavigationBar(this, DeviceInfo.Platform == DevicePlatform.iOS);
             VM = new PriceCheckVM(pTypeDoc,this,false);
             this.BindingContext = VM;
@@ -61,8 +60,7 @@ namespace BRB6
                 GridZxing.Children.Add(BarcodeScaner);
 
             }
-            if (!Config.IsVisScan)
-                BarCodeInput.Focus();
+            BarCodeInput.FocusOnHardKeyboard();
             //if (IsVisDoubleScan && WP!=null) WP.StateDoubleScan = eCheckWareScaned.Nothing;
             Config.OnProgress += Progress;
         }
@@ -110,8 +108,8 @@ namespace BRB6
                 BarCodeFocused(null, null);
             else if (pName == "MRQuantityEntry")
                 MRDialogView.FocusEntry();
-            else if (pName == "NumberOfReplenishment") 
-                Dispatcher.Dispatch(() => { NumberOfReplenishment.Focus(); });
+            else if (pName == "NumberOfReplenishment")
+                NumberOfReplenishment.FocusOnHardKeyboard();
         }
 
         public void DisplayAlert(string title, string message, string cancel)

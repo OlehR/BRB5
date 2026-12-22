@@ -1,30 +1,25 @@
 using Microsoft.Maui.Controls.PlatformConfiguration;
 using Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;
-using BRB5.Model;
-using BRB5;
 
 namespace BRB6.View
 {
     public class BaseContentPage : ContentPage
     {
+        internal bool IsLegacyNoKeyboard { get; private set; }
+
         public BaseContentPage()
         {
             this.On<iOS>().SetUseSafeArea(true);
         }
+
+        /// <summary>
+        /// Перехідний метод для немігрованих сторінок.
+        /// Замість глобального EntryHandler.Mapper позначає лише поточну сторінку;
+        /// для нових і мігрованих сторінок використовуйте CustomEntry.InputType.
+        /// </summary>
         protected void NokeyBoard()
         {
-            Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("MyCustomization", (handler, view) =>
-            {
-                if (!Config.IsSoftKeyboard) // TypeScaner != eTypeScaner.Camera) 
-                {
-                    if (view is CustomEntry)
-                    {
-#if ANDROID
-                    handler.PlatformView.ShowSoftInputOnFocus = false;    
-#endif
-                    }
-                }                    
-            });
+            IsLegacyNoKeyboard = true;
         }
     }
 }

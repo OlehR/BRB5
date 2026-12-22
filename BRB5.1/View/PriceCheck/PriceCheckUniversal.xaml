@@ -67,11 +67,10 @@
 
                 <Label Text="Штрих код:" />
                 <Frame Style="{StaticResource FrameStyle}" Grid.Column="1">
-                    <controls:CustomEntry Keyboard="{OnPlatform Numeric, iOS=Default}" ReturnType="Done" Style="{StaticResource EntryStyle}"
+                    <controls:CustomEntry InputType="Integer" SelectAllOnFocus="True" ReturnType="Done" Style="{StaticResource EntryStyle}"
                                           Text="{Binding BarCodeInput, Mode=TwoWay}" x:Name="BarCodeInput" AutomationId="BarcodeEntry" IsReadOnly="{Binding IsVisDoubleScan}">
                         <controls:CustomEntry.Behaviors>
                             <toolkit:EventToCommandBehavior EventName="Completed" Command="{Binding BarCodeHandInputCommand}" />
-                            <toolkit:EventToCommandBehavior EventName="Focused" Command="{Binding BarCodeHandInputCommand}" />
                         </controls:CustomEntry.Behaviors>
                     </controls:CustomEntry>
                 </Frame>
@@ -87,7 +86,7 @@
 
                 <Frame Grid.Column="3" Margin="2" Padding="0" HasShadow="False" Style="{StaticResource FrameStyle}">
                     <controls:CustomEntry x:Name="NumberOfReplenishment" Text="{Binding NumberOfReplenishment, Mode=TwoWay}"
-                                          Style="{StaticResource EntryStyle}" HorizontalTextAlignment="Center" VerticalOptions="Center" Keyboard="Numeric">
+                                          Style="{StaticResource EntryStyle}" HorizontalTextAlignment="Center" VerticalOptions="Center" InputType="Integer">
                         <controls:CustomEntry.Behaviors>
                             <toolkit:EventToCommandBehavior EventName="Unfocused" Command="{Binding UpdateReplenishmentCommand}" />
                             <toolkit:EventToCommandBehavior EventName="Completed" Command="{Binding UpdateReplenishmentCommand}" />
@@ -115,8 +114,8 @@
                     <DatePicker  Grid.Column="1" Date="{Binding SelectedDate}" HorizontalOptions="StartAndExpand" IsEnabled="{Binding HasWare}" />
                     <Button Grid.Column="2"  Text="Додати" IsEnabled="{Binding HasWare}"  Command="{Binding AddPromoItemCommand}"/>
 
-                    <Entry Grid.Column="0" Grid.Row="1" Text="{Binding ProposedPrice}" Margin="10,0" Keyboard="Numeric"
-                           HorizontalTextAlignment="End" Placeholder="Пропоз. ціни" IsEnabled="{Binding HasWare}" />
+                    <controls:CustomEntry Grid.Column="0" Grid.Row="1" Text="{Binding ProposedPrice}" Margin="10,0" InputType="Decimal"
+                                          HorizontalTextAlignment="End" Placeholder="Пропоз. ціни" IsEnabled="{Binding HasWare}" />
                     <Grid Grid.Column="1" Grid.Row="1">
                         <!-- Звичайний Picker для вибору з бази (видимий, якщо немає авто-знижки) -->
                         <Picker ItemsSource="{Binding ReasonList}" ItemDisplayBinding="{Binding NameReason}" SelectedItem="{Binding SelectedReason}" 

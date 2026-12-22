@@ -25,7 +25,6 @@ namespace BRB6.View
         public PriceCheckUniversal(TypeDoc pTypeDoc)
         {
             InitializeComponent();
-            NokeyBoard();
             vm = new PriceCheckVM(pTypeDoc, this);
             this.BindingContext = vm;
             NavigationPage.SetHasNavigationBar(this, DeviceInfo.Platform == DevicePlatform.iOS);
@@ -36,7 +35,7 @@ namespace BRB6.View
         public void Focused(string pName)
         {
             if (pName == "BarCodeInput") BarCodeFocused(null, null);
-            if (pName == "NumberOfReplenishment") NumberOfReplenishment.Focus();
+            if (pName == "NumberOfReplenishment") NumberOfReplenishment.FocusOnHardKeyboard();
         }
 
         public void DisplayAlert(string title, string message, string cancel)
@@ -106,13 +105,7 @@ namespace BRB6.View
         private void BarCodeFocused(object sender, FocusEventArgs e)
         {
             if (vm.IsPromoListVisible) return;
-            Dispatcher.Dispatch(() =>
-            {
-                BarCodeInput.CursorPosition = 0;
-                BarCodeInput.SelectionLength = BarCodeInput.Text?.Length ?? 0;
-                if (!BarCodeInput.IsFocused || vm.IsVisScan)
-                    BarCodeInput.Focus();
-            });
+            BarCodeInput.FocusSelectAllWithoutKeyboard();
         }
 
         // ── Camera ─────────────────────────────────────────────────────────────

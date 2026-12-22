@@ -26,7 +26,7 @@
                         <Grid ColumnDefinitions="Auto, *, Auto">
                             <Image Grid.Column="0" Source="barcode_scanning.png" HeightRequest="24" WidthRequest="24" VerticalOptions="Center" />
 
-                            <controls:CustomEntry Grid.Column="1" x:Name="BarCodeInput" Keyboard="Numeric" Text="{Binding BarCodeInput, Mode=TwoWay}" VerticalOptions="Center" Margin="8,0">
+                            <controls:CustomEntry Grid.Column="1" x:Name="BarCodeInput" InputType="Integer" SelectAllOnFocus="True" Text="{Binding BarCodeInput, Mode=TwoWay}" VerticalOptions="Center" Margin="8,0">
                                 <controls:CustomEntry.Behaviors>
                                     <toolkit:EventToCommandBehavior EventName="Completed" Command="{Binding BarCodeHandInputCommand}" />
                                 </controls:CustomEntry.Behaviors>
@@ -140,7 +140,7 @@
                                 <Button Grid.Column="0" Text="—" FontSize="40"  TextColor="#7B2CBF" BackgroundColor="Transparent" Margin="0,-4,0,0"
                                         Command="{Binding ModifyValueCommand}" CommandParameter="-1" Padding="0" HorizontalOptions="Fill" VerticalOptions="Fill" />
 
-                                <controls:CustomEntry Margin="0" Grid.Column="1"  Keyboard="Numeric" x:Name="NumberOfReplenishment"
+                                <controls:CustomEntry Margin="0" Grid.Column="1" InputType="Integer" x:Name="NumberOfReplenishment"
                                                       Text="{Binding NumberOfReplenishment, Mode=TwoWay, UpdateSourceEventName='TextChanged', Converter={StaticResource ZeroToNullConverter}}"
                                                       HorizontalOptions="Center" VerticalOptions="Center" FontSize="28" FontAttributes="Bold" Placeholder="0" />
 
@@ -158,7 +158,7 @@
 
                 </VerticalStackLayout>
         </VerticalStackLayout>
-            <templates:MRDialog x:Name="MRDialogView" BindingContext="{Binding}"  ZIndex="10" DialogTitle="Вкажіть актуальну кількість товару" />
+            <templates:MRDialog x:Name="MRDialogView" BindingContext="{Binding}" EntryInputType="Integer" ZIndex="10" DialogTitle="Вкажіть актуальну кількість товару" />
             <Grid x:Name="PopupOverlay" BackgroundColor="#80000000" IsVisible="False">
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer />

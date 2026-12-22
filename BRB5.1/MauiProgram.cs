@@ -3,6 +3,7 @@ using CommunityToolkit.Maui;
 using FFImageLoading.Maui;
 using BarcodeScanning;
 using BRB6.Handlers;
+using BRB6.View;
 
 namespace BRB6
 {
@@ -17,6 +18,10 @@ namespace BRB6
                 .UseMauiCommunityToolkit()
                 .UseFFImageLoading()
                 .UseBarcodeScanning()
+                .ConfigureMauiHandlers(handlers =>
+                {
+                    handlers.AddHandler<CustomEntry, CustomEntryHandler>();
+                })
                 .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");

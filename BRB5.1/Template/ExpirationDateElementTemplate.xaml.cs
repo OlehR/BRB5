@@ -105,7 +105,7 @@ public partial class ExpirationDateElementTemplate : ContentView
                 {
                     if (ListED?.Where(x => x.ExpirationDateInput == DM.ExpirationDateInput && x.CodeWares == DM.CodeWares)?.Any() == true)
                     {
-                        RequestShowMessage?.Invoke("Запис з цією датою вже був у системі");
+                        RequestShowMessage?.Invoke("пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ");
                         return;
                     }
                     var r = db.GetDataExpiration(NumberDoc, DM.CodeWares);
@@ -156,31 +156,31 @@ public partial class ExpirationDateElementTemplate : ContentView
     {
         LotHistoryStackLayout.Children.Clear();
         _historyLabels.Clear();
-        // Створюємо одну сітку для всієї історії
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅсієї пїЅпїЅпїЅпїЅпїЅ
         var historyGrid = new Grid
         {
             ColumnDefinitions = new ColumnDefinitionCollection
         {
-            new ColumnDefinition { Width = GridLength.Star }, // Ліва колонка (System)
-            new ColumnDefinition { Width = GridLength.Star }  // Права колонка (Manual)
+            new ColumnDefinition { Width = GridLength.Star }, // ЛіпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (System)
+            new ColumnDefinition { Width = GridLength.Star }  // пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (Manual)
         },
             RowSpacing = 2,
             ColumnSpacing = 5
         };
 
-        // Розділяємо дані на дві групи
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
         var systemItems = listED.Where(x => !x.IsManual).OrderBy(x => x.ExpirationDate).ToList();
         var manualItems = listED.Where(x => x.IsManual).OrderBy(x => x.ExpirationDateInput).ToList();
 
-        // Визначаємо максимальну кількість рядків, яка нам знадобиться
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         int rowCount = Math.Max(systemItems.Count, manualItems.Count);
 
         for (int i = 0; i < rowCount; i++)
         {
-            // Додаємо опис рядка в Grid
+            // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ Grid
             historyGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-            // Якщо є системний елемент для цього рядка
+            // пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
             if (i < systemItems.Count)
             {
                 var item = systemItems[i];
@@ -194,10 +194,10 @@ public partial class ExpirationDateElementTemplate : ContentView
                 };
 
                 _historyLabels.Add(label);
-                historyGrid.Add(label, 0, i); // Колонка 0, Рядок i
+                historyGrid.Add(label, 0, i); // пїЅпїЅпїЅпїЅпїЅпїЅпїЅ 0, пїЅпїЅпїЅпїЅпїЅ i
             }
 
-            // Якщо є ручний елемент для цього рядка
+            // пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
             if (i < manualItems.Count)
             {
                 var item = manualItems[i];
@@ -211,7 +211,7 @@ public partial class ExpirationDateElementTemplate : ContentView
                 };
 
                 _historyLabels.Add(label);
-                historyGrid.Add(label, 1, i); // Колонка 1, Рядок i
+                historyGrid.Add(label, 1, i); // пїЅпїЅпїЅпїЅпїЅпїЅпїЅ 1, пїЅпїЅпїЅпїЅпїЅ i
             }
         }
 
@@ -253,19 +253,10 @@ public partial class ExpirationDateElementTemplate : ContentView
         RequestReturnToMainContent?.Invoke(_DM);
     }
 
+    internal bool IsLegacyNoKeyboard { get; private set; }
+
     protected void NokeyBoard()
     {
-        Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("MyCustomization", (handler, view) =>
-        {
-            if (!Config.IsSoftKeyboard)// TypeScaner != eTypeScaner.Camera)
-            {
-                if (view is CustomEntry)
-                {
-#if ANDROID
-                    handler.PlatformView.ShowSoftInputOnFocus = false;
-#endif
-                }
-            }
-        });
+        IsLegacyNoKeyboard = true;
     }
 }

@@ -41,7 +41,7 @@
                                FontSize="24" FontAttributes="Bold"
                                HorizontalTextAlignment="Center" VerticalOptions="Center" />-->
                         <controls:CustomEntry Grid.Column="1"  Text="{Binding MrQuantity, Mode=TwoWay, UpdateSourceEventName=TextChanged, Converter={StaticResource ZeroToNullConverter}}"
-                               Placeholder="0" Keyboard="Numeric" HorizontalTextAlignment="Center"  VerticalOptions="Center" FontSize="24" 
+                               Placeholder="0" InputType="{Binding EntryInputType, Source={x:Reference this}}" HorizontalTextAlignment="Center"  VerticalOptions="Center" FontSize="24" 
                                x:Name="MRQuantityEntry" FontAttributes="Bold" TextColor="Black" BackgroundColor="Transparent" />
                         <Button Grid.Column="2" Text="+" FontSize="30" FontAttributes="Bold" Padding="15,0"
                                 TextColor="#333" HorizontalOptions="Fill" VerticalOptions="Fill" BackgroundColor="Transparent"

@@ -464,12 +464,14 @@ namespace BRB6.ViewModel
                 }
 
                 Config.OnProgress?.Invoke(0.9d);
-                if (DeviceInfo.Platform != DevicePlatform.iOS)
+                if (Config.LocalCompany == eCompany.Sim23)
                 {
-                    //if (Config.LocalCompany == eCompany.Sim23)
-                    //    ForMVVM.Focused("NumberOfReplenishment");
-                    //else
-                        ForMVVM.Focused("BarCodeInput");
+                    if (!Config.IsSoftKeyboard)
+                        ForMVVM.Focused("NumberOfReplenishment");
+                }
+                else if (DeviceInfo.Platform != DevicePlatform.iOS)
+                {
+                    ForMVVM.Focused("BarCodeInput");
                 }
             }
             OnPropertyChanged(nameof(ListPrintBlockItems));
