@@ -9,6 +9,7 @@
             <Label Text="Назва" />
             <Frame Style="{StaticResource FrameStyle}">
                 <controls:CustomEntry Style="{StaticResource EntryStyle}"
+                                      InputType="Text"
                                       Text="{Binding RT.Text}" />
             </Frame>
 

@@ -52,7 +52,6 @@ namespace BRB6.View
         public ExpiretionDateItem(string pNumberDoc)
         {
             NumberDoc = pNumberDoc;
-            NokeyBoard();
             // Doc = new DocVM(pDocId);          
             InitializeComponent();
             Config.BarCode = BarCode;

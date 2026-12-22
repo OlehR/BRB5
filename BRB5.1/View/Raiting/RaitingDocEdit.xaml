@@ -22,6 +22,7 @@
             <Frame Style="{StaticResource FrameStyle}"
                    Grid.Column="1">
                 <controls:CustomEntry Style="{StaticResource EntryStyle}"
+                                      InputType="Text"
                                       Text="{Binding RD.Description}" />
             </Frame>
 

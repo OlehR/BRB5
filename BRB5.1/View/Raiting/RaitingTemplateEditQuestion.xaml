@@ -15,6 +15,7 @@
             <Label Text="Текст питання" />
             <Frame Style="{StaticResource FrameStyle}">
                 <controls:CustomEntry Style="{StaticResource EntryStyle}"
+                                      InputType="Text"
                                       Text="{Binding RQ.Text}" />
             </Frame>
             
@@ -22,7 +23,7 @@
             <Frame Style="{StaticResource FrameStyle}">
                 <controls:CustomEntry Style="{StaticResource EntryStyle}"
                           Text="{Binding RQ.ValueRating}" 
-                          Keyboard="{OnPlatform Numeric, iOS=Default}"/>
+                          InputType="Decimal"/>
             </Frame>
             
             <Label Text="Оцінки" />

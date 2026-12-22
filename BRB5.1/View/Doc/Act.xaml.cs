@@ -21,7 +21,6 @@ public partial class Act
     public string ArticleCodeText => Config.IsUseArticle ? "Артикул" : "Код";
     public Act(DocVM pDocId, TypeDoc pTypeDoc)
     {
-        NokeyBoard();
         TypeDoc = pTypeDoc;
         Doc = pDocId;
         BindingContext = this;

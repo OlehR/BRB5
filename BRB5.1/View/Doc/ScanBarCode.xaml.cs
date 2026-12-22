@@ -16,7 +16,6 @@ namespace BRB6.View
         public ObservableCollection<DocVM> Doc { get; set; } = [];
         public ScanBarCode(TypeDoc pTypeDoc)
         {
-            NokeyBoard();
             TypeDoc = pTypeDoc;
             Doc = new(db.GetDoc(TypeDoc).Where(el => el.State == 0));            
             BindingContext = this;

@@ -45,7 +45,6 @@ namespace BRB6.View
         {
             InitializeComponent();
             Config.OnProgress += Progress;
-            NokeyBoard();
             //TypeDoc = pTypeDoc;
             BindingContext = this;
 

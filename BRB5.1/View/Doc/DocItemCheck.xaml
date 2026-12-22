@@ -173,7 +173,7 @@
                 HeightRequest="56"
                 HorizontalOptions="Fill" />
         </Grid>
-        <tmpl:MRDialog Grid.RowSpan="2" DialogTitle="Оновіть кількість для винесення товару" 
+        <tmpl:MRDialog Grid.RowSpan="2" DialogTitle="Оновіть кількість для винесення товару" EntryInputType="Integer"
                        BindingContext="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext}" />
 
         <Grid Grid.RowSpan="2" BackgroundColor="#80000000" IsVisible="{Binding IsImagePopupVisible}" ZIndex="100">

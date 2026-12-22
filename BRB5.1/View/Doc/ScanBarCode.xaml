@@ -13,14 +13,12 @@
             </Label>
         </StackLayout>
     </NavigationPage.TitleView>
-    <ContentPage.Resources>
-        <controls:CodeUnitToKeyboardConverter x:Key="CodeUnitToKeyboardConverter" />
-    </ContentPage.Resources>
     <ContentPage.Content>
         <StackLayout>
 
             <Frame Style="{StaticResource FrameStyle}">
                 <controls:CustomEntry Style="{StaticResource EntryStyle}"
+                                      InputType="Text"
                                       Placeholder="назва"
                                       Text="{Binding NumberOutInvoice}"/>
             </Frame>
