@@ -5,21 +5,23 @@
                           xmlns:controls="clr-namespace:BRB6.View"
                           x:Class="BRB6.View.ManualInput">
     <ContentPage.Resources>
-        <controls:CodeUnitToKeyboardConverter x:Key="CodeUnitToKeyboardConverter" />
+        <controls:CodeUnitToInputTypeConverter x:Key="CodeUnitToInputTypeConverter" />
     </ContentPage.Resources>
     <ContentPage.Content>
-        <StackLayout>
+        <Grid RowDefinitions="Auto, *">
 
-            <Frame Style="{StaticResource FrameStyle}">
+            <Frame Grid.Row="0" Style="{StaticResource FrameStyle}">
                 <controls:CustomEntry Style="{StaticResource EntryStyle}"
+                                      InputType="Text"
                                       Placeholder="назва"
                                       Text="{Binding NumberOutInvoice}"/>
             </Frame>
 
-            <ListView ItemsSource="{Binding DocWares}"
-                      HorizontalOptions="StartAndExpand"
-                      SeparatorVisibility="None">
-                <ListView.Header>
+            <CollectionView Grid.Row="1"
+                            x:Name="ListWares"
+                            ItemsSource="{Binding DocWares}"
+                            SelectionMode="None">
+                <CollectionView.Header>
                     <Grid RowSpacing="1"
                           ColumnSpacing="1"
                           Padding="1"
@@ -48,51 +50,61 @@
                                BackgroundColor="White" />
 
                     </Grid>
-                </ListView.Header>
-                <ListView.ItemTemplate>
-                    <DataTemplate xmlns:brb5="clr-namespace:BRB6">
-                        <ViewCell>
-                            <ViewCell.View>
-                                <Grid RowSpacing="1"
-                                      ColumnSpacing="1"
-                                      Padding="1"
-                                      BackgroundColor="#adaea7">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition />
-                                        <ColumnDefinition/>
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition  />
-                                        <RowDefinition  />
-                                    </Grid.RowDefinitions>
+                </CollectionView.Header>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid RowSpacing="1"
+                              ColumnSpacing="1"
+                              Padding="1"
+                              BackgroundColor="#adaea7">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
 
-                                    <Label Text="{Binding NameWares}"
-                                           Grid.ColumnSpan="2"
-                                           BackgroundColor="White" />
+                            <Label Text="{Binding NameWares}"
+                                   Grid.ColumnSpan="2"
+                                   MaxLines="1"
+                                   LineBreakMode="TailTruncation"
+                                   BackgroundColor="White" />
 
-                                    <Label Text="{Binding QuantityOrder}"
-                                           Grid.Row="1"
-                                           Grid.Column="0"
-                                           BackgroundColor="White" />
+                            <Label Text="{Binding QuantityOrder}"
+                                   Grid.Row="1"
+                                   Grid.Column="0"
+                                   VerticalTextAlignment="Center"
+                                   BackgroundColor="White" />
 
-                                    <Frame Style="{StaticResource FrameStyle}"
-                                           BackgroundColor="White"
-                                           Grid.Row="1"
-                                           Grid.Column="1">
-                                        <controls:CustomEntry
-                                            Completed ="Save"
-                                            Unfocused="Save"
-                                            Style="{StaticResource EntryStyle}"
-                                            Keyboard="{Binding CodeUnit, Converter={StaticResource CodeUnitToKeyboardConverter}}"
-                                            Text="{Binding InputQuantity}" />
-                                    </Frame>
+                            <Frame Style="{StaticResource FrameStyle}"
+                                   BackgroundColor="White"
+                                   Padding="0"
+                                   CornerRadius="2"
+                                   HeightRequest="22"
+                                   Grid.Row="1"
+                                   Grid.Column="1">
+                                <controls:CustomEntry
+                                    HandlerChanged="OnQuantityEntryHandlerChanged"
+                                    BindingContextChanged="OnQuantityEntryBindingContextChanged"
+                                    Completed="OnQuantityCompleted"
+                                    Unfocused="Save"
+                                    ReturnType="Done"
+                                    SelectAllOnFocus="True"
+                                    Style="{StaticResource EntryStyle}"
+                                    FontSize="16"
+                                    HeightRequest="22"
+                                    MinimumHeightRequest="0"
+                                    VerticalOptions="Center"
+                                    InputType="{Binding CodeUnit, Converter={StaticResource CodeUnitToInputTypeConverter}}"
+                                    Text="{Binding InputQuantity}" />
+                            </Frame>
 
-                                </Grid>
-                            </ViewCell.View>
-                        </ViewCell>
+                        </Grid>
                     </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>
-        </StackLayout>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
     </ContentPage.Content>
 </controls:BaseContentPage>

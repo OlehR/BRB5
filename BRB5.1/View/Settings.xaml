@@ -25,8 +25,9 @@
                             ItemDisplayBinding="{Binding Name}"
                             SelectedItem="{Binding SelectedWarehouse}"
                             HorizontalOptions="Fill" />
-                    <Entry Placeholder="Фільтр(від 3 букв)" x:Name="WarehouseFilterEntry" Grid.Column="1"
-                           Unfocused="OnWarehouseFilterUnfocused" Completed="OnWarehouseFilterCompleted"/>
+                    <controls:CustomEntry Placeholder="Фільтр(від 3 букв)" x:Name="WarehouseFilterEntry" Grid.Column="1"
+                                          InputType="Text"
+                                          Unfocused="OnWarehouseFilterUnfocused" Completed="OnWarehouseFilterCompleted"/>
                 </Grid>
 
                 <StackLayout Orientation="Horizontal">
@@ -66,7 +67,7 @@
                 <StackLayout Orientation="Horizontal" IsVisible="{Binding IsVisScan}">
                     <Label Text="Стискання(відсотки)" />
                     <Frame Style="{StaticResource FrameStyle}" WidthRequest="50">
-                        <controls:CustomEntry Style="{StaticResource EntryStyle}" Keyboard="{OnPlatform Numeric, iOS=Default}"
+                        <controls:CustomEntry Style="{StaticResource EntryStyle}" InputType="Integer"
                                               Text="{Binding Compress}"/>
                     </Frame>
                 </StackLayout>
@@ -109,11 +110,11 @@
                 </Grid>
 
                 <Frame Style="{StaticResource FrameStyle}">
-                    <controls:CustomEntry Style="{StaticResource EntryStyle}" Text="{Binding ApiUrl1}"/>
+                    <controls:CustomEntry Style="{StaticResource EntryStyle}" InputType="Text" Text="{Binding ApiUrl1}"/>
                 </Frame>
 
                 <Frame Style="{StaticResource FrameStyle}" IsVisible="{Binding IsVisApi2}">
-                    <controls:CustomEntry Style="{StaticResource EntryStyle}" Text="{Binding ApiUrl2}" IsVisible="{Binding IsVisApi2}"/>
+                    <controls:CustomEntry Style="{StaticResource EntryStyle}" InputType="Text" Text="{Binding ApiUrl2}" IsVisible="{Binding IsVisApi2}"/>
                 </Frame>
 
                 <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,*">
@@ -138,7 +139,7 @@
                 <Grid ColumnDefinitions="1*,5*" Grid.Row="0">
                     <CheckBox IsChecked="{Binding IsFilterWHChecked}" CheckedChanged="CheckFilterWH" />
                     <Frame Style="{StaticResource FrameStyle}" Margin="5" Grid.Column="1">
-                        <controls:CustomEntry Style="{StaticResource EntryStyle}" TextChanged="FilterWH" Text="{Binding TextFilterWH}" />
+                        <controls:CustomEntry Style="{StaticResource EntryStyle}" InputType="Text" TextChanged="FilterWH" Text="{Binding TextFilterWH}" />
                     </Frame>
                 </Grid>
 

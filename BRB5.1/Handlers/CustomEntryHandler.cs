@@ -106,10 +106,15 @@ public partial class CustomEntryHandler : EntryHandler
         (handler as CustomEntryHandler)?.ApplyInputConfiguration();
     }
 
+    public void FocusForInput()
+        => FocusForInputNative();
+
     public void FocusSelectAllWithoutKeyboard()
         => FocusSelectAllWithoutKeyboardNative();
 
     partial void ApplyInputConfiguration();
+
+    partial void FocusForInputNative();
 
     partial void FocusSelectAllWithoutKeyboardNative();
 

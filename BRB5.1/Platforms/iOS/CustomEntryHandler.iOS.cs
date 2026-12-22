@@ -11,6 +11,7 @@ namespace BRB6.Handlers;
 public partial class CustomEntryHandler
 {
     private UIToolbar _doneToolbar;
+    private UIBarButtonItem _doneButton;
     private UITextFieldChange _defaultShouldChangeCharacters;
 
     protected override void ConnectHandler(MauiTextField platformView)
@@ -27,6 +28,8 @@ public partial class CustomEntryHandler
         platformView.ShouldChangeCharacters = _defaultShouldChangeCharacters;
         platformView.InputAccessoryView = null;
 
+        _doneButton?.Dispose();
+        _doneButton = null;
         _doneToolbar?.Dispose();
         _doneToolbar = null;
 
@@ -43,6 +46,11 @@ public partial class CustomEntryHandler
 
     private partial bool TryHandleCustomFocus(object args) => false;
 
+    partial void FocusForInputNative()
+    {
+        PlatformView?.BecomeFirstResponder();
+    }
+
     partial void ApplyInputConfiguration()
     {
         if (PlatformView is not MauiTextField textField || VirtualView is not CustomEntry entry)
@@ -52,13 +60,13 @@ public partial class CustomEntryHandler
         {
             case eEntryInputType.Integer:
                 textField.KeyboardType = UIKeyboardType.NumberPad;
-                textField.InputAccessoryView = GetOrCreateDoneToolbar();
+                textField.InputAccessoryView = GetOrCreateDoneToolbar(entry.ReturnType);
                 textField.ShouldChangeCharacters = OnIntegerShouldChangeCharacters;
                 break;
 
             case eEntryInputType.Decimal:
                 textField.KeyboardType = UIKeyboardType.DecimalPad;
-                textField.InputAccessoryView = GetOrCreateDoneToolbar();
+                textField.InputAccessoryView = GetOrCreateDoneToolbar(entry.ReturnType);
                 textField.ShouldChangeCharacters = OnDecimalShouldChangeCharacters;
                 break;
 
@@ -79,10 +87,16 @@ public partial class CustomEntryHandler
             textField.ReloadInputViews();
     }
 
-    private UIToolbar GetOrCreateDoneToolbar()
+    private UIToolbar GetOrCreateDoneToolbar(ReturnType returnType)
     {
+        string title = returnType == ReturnType.Next ? "Далі" : "Готово";
+
         if (_doneToolbar != null)
+        {
+            if (_doneButton != null)
+                _doneButton.Title = title;
             return _doneToolbar;
+        }
 
         var toolbar = new UIToolbar(new CGRect(0, 0, 320, 44))
         {
@@ -92,8 +106,8 @@ public partial class CustomEntryHandler
         };
 
         var flexSpace = new UIBarButtonItem(UIBarButtonSystemItem.FlexibleSpace);
-        var doneButton = new UIBarButtonItem("Готово", UIBarButtonItemStyle.Done, OnDoneClicked);
-        toolbar.SetItems([flexSpace, doneButton], false);
+        _doneButton = new UIBarButtonItem(title, UIBarButtonItemStyle.Done, OnDoneClicked);
+        toolbar.SetItems([flexSpace, _doneButton], false);
         toolbar.SizeToFit();
 
         _doneToolbar = toolbar;
@@ -102,8 +116,11 @@ public partial class CustomEntryHandler
 
     private void OnDoneClicked(object sender, EventArgs e)
     {
-        PlatformView?.ResignFirstResponder();
         VirtualView?.Completed();
+
+        // Якщо обробник Completed сам перевів фокус на наступне поле, не ховаємо клавіатуру
+        if (PlatformView?.IsFirstResponder == true)
+            PlatformView.ResignFirstResponder();
     }
 
     private bool OnIntegerShouldChangeCharacters(UITextField textField, NSRange range, string replacementString)

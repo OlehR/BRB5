@@ -19,6 +19,7 @@ public partial class CustomEntryHandler
     private IKeyListener _defaultKeyListener;
     private bool _hasAppliedConfig;
     private eEntryInputType _appliedInputType;
+    private ReturnType _appliedReturnType;
     private int _appliedMaxLength;
     private bool _appliedSuppress;
     private bool _appliedSelectAll;
@@ -28,6 +29,10 @@ public partial class CustomEntryHandler
     protected override void ConnectHandler(AppCompatEditText platformView)
     {
         base.ConnectHandler(platformView);
+
+        // Вимикаємо EmojiCompat, щоб уникнути крашу AndroidX EmojiTextWatcher
+        // ("end should be < than charSequence length") при двосторонньому біндінгу decimal (напр. ".9" -> "0.9")
+        platformView.EmojiCompatEnabled = false;
 
         _defaultKeyListener = platformView.KeyListener;
         _hasAppliedConfig = false;
@@ -136,6 +141,40 @@ public partial class CustomEntryHandler
         return true;
     }
 
+    partial void FocusForInputNative()
+    {
+        if (PlatformView is not AppCompatEditText editText || VirtualView is not CustomEntry)
+            return;
+
+        ApplyInputConfiguration();
+
+        if (_appliedSuppress)
+        {
+            editText.ShowSoftInputOnFocus = false;
+            if (!editText.IsFocused)
+                editText.RequestFocus();
+
+            if (_appliedSelectAll && editText.Length() > 0)
+                editText.SelectAll();
+
+            HideSoftKeyboard(editText);
+            return;
+        }
+
+        editText.ShowSoftInputOnFocus = true;
+        if (!editText.IsFocused)
+            editText.RequestFocus();
+
+        if (_appliedSelectAll && editText.Length() > 0)
+        {
+            editText.SelectAll();
+            _preserveSelectionOnNextTouch = false;
+        }
+
+        var imm = editText.Context?.GetSystemService(Android.Content.Context.InputMethodService) as InputMethodManager;
+        imm?.ShowSoftInput(editText, ShowFlags.Implicit);
+    }
+
     partial void FocusSelectAllWithoutKeyboardNative()
     {
         if (PlatformView is not AppCompatEditText editText || VirtualView is not CustomEntry)
@@ -183,6 +222,7 @@ public partial class CustomEntryHandler
         bool suppress = entry.ResolveSuppressSoftKeyboard();
         bool selectAll = entry.SelectAllOnFocus;
         eEntryInputType inputType = entry.InputType;
+        ReturnType returnType = entry.ReturnType;
         int maxLength = entry.MaxLength;
 
         bool keyListenerDrifted = inputType switch
@@ -199,6 +239,7 @@ public partial class CustomEntryHandler
             && _appliedSuppress == suppress
             && _appliedSelectAll == selectAll
             && _appliedInputType == inputType
+            && _appliedReturnType == returnType
             && _appliedMaxLength == maxLength)
         {
             return;
@@ -207,10 +248,18 @@ public partial class CustomEntryHandler
         bool needKeyboardSetup = !_hasAppliedConfig
             || keyListenerDrifted
             || _appliedInputType != inputType
+            || _appliedReturnType != returnType
             || _appliedMaxLength != maxLength;
 
         if (!_hasAppliedConfig || _appliedSelectAll != selectAll)
             editText.SetSelectAllOnFocus(selectAll);
+
+        if (entry.HeightRequest > 0 && entry.HeightRequest < 36)
+        {
+            editText.SetPadding(editText.PaddingLeft, 0, editText.PaddingRight, 0);
+            editText.SetIncludeFontPadding(false);
+            editText.Gravity = GravityFlags.CenterVertical | GravityFlags.Start;
+        }
 
         editText.ShowSoftInputOnFocus = !suppress;
 
@@ -220,13 +269,13 @@ public partial class CustomEntryHandler
             {
                 case eEntryInputType.Integer:
                     editText.KeyListener = DigitsKeyListener.GetInstance("0123456789");
-                    editText.ImeOptions = ImeAction.Done;
+                    editText.ImeOptions = ToImeAction(returnType);
                     SetInputFilters(editText, maxLength, null);
                     break;
 
                 case eEntryInputType.Decimal:
                     editText.KeyListener = SharedDecimalKeyListener;
-                    editText.ImeOptions = ImeAction.Done;
+                    editText.ImeOptions = ToImeAction(returnType);
                     SetInputFilters(editText, maxLength, SharedDecimalFilter);
                     break;
 
@@ -250,9 +299,19 @@ public partial class CustomEntryHandler
         _appliedSuppress = suppress;
         _appliedSelectAll = selectAll;
         _appliedInputType = inputType;
+        _appliedReturnType = returnType;
         _appliedMaxLength = maxLength;
         _hasAppliedConfig = true;
     }
+
+    private static ImeAction ToImeAction(ReturnType returnType) => returnType switch
+    {
+        ReturnType.Next => ImeAction.Next,
+        ReturnType.Search => ImeAction.Search,
+        ReturnType.Send => ImeAction.Send,
+        ReturnType.Go => ImeAction.Go,
+        _ => ImeAction.Done
+    };
 
     private static void HideSoftKeyboard(AppCompatEditText editText)
     {

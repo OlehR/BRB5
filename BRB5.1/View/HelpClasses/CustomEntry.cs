@@ -68,6 +68,19 @@ namespace BRB6.View
         }
 
         /// <summary>
+        /// Ставить фокус у поле для продовження вводу:
+        /// на ТЗД (!Config.IsSoftKeyboard) — без екранної клавіатури;
+        /// на телефонах (Config.IsSoftKeyboard) — одразу показує екранну клавіатуру без потреби повторного тапу.
+        /// </summary>
+        public void FocusForInput()
+        {
+            if (Handler is BRB6.Handlers.CustomEntryHandler customHandler)
+                customHandler.FocusForInput();
+            else
+                Focus();
+        }
+
+        /// <summary>
         /// Ставить фокус і виділяє весь текст БЕЗ показу екранної клавіатури (Android — ТЗД і телефони),
         /// залишаючи виділення при наступному тапі на телефоні для виклику клавіатури.
         /// На iOS не викликає клавіатуру (виділення спрацює при тапі через SelectAllOnFocus).

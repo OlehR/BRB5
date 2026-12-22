@@ -43,11 +43,11 @@
             <Picker Title="сервер" ItemsSource="{Binding LS}" IsVisible="{Binding IsVisLS}" ItemDisplayBinding="{Binding Name}"
                     SelectedIndex="{Binding SelectedLS}" HorizontalOptions="Fill" />
             <Frame Style="{StaticResource FrameStyle}">
-                <controls:CustomEntry Style="{StaticResource EntryStyle}" x:Name="loginEntry" Text="{Binding Login}" />
+                <controls:CustomEntry Style="{StaticResource EntryStyle}" x:Name="loginEntry" InputType="Text" Text="{Binding Login}" />
             </Frame>
             <!--TextChanged="loginEntry_TextChanged"-->
             <Frame Style="{StaticResource FrameStyle}">
-                <controls:CustomEntry Style="{StaticResource EntryStyle}" x:Name="passwordEntry" 
+                <controls:CustomEntry Style="{StaticResource EntryStyle}" x:Name="passwordEntry" InputType="Text"
                                       Text="{Binding Password}" Placeholder="Password" IsPassword="True" />
             </Frame>
             <Button Text="Залогінитись" FontSize="Large" BorderWidth="1" HorizontalOptions="Center" 
