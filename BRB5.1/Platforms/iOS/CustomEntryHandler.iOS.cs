@@ -71,13 +71,8 @@ public partial class CustomEntryHandler
                 break;
 
             case eEntryInputType.Text:
-                textField.KeyboardType = UIKeyboardType.Default;
-                textField.InputAccessoryView = null;
-                textField.ShouldChangeCharacters = _defaultShouldChangeCharacters;
-                break;
-
-            case eEntryInputType.Legacy:
             default:
+                textField.KeyboardType = UIKeyboardType.Default;
                 textField.InputAccessoryView = null;
                 textField.ShouldChangeCharacters = _defaultShouldChangeCharacters;
                 break;

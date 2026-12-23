@@ -31,7 +31,6 @@ namespace BRB6.View
             // TODO Xamarin.Forms.Device.RuntimePlatform is no longer supported. Use Microsoft.Maui.Devices.DeviceInfo.Platform instead. For more details see https://learn.microsoft.com/en-us/dotnet/maui/migration/forms-projects#device-changes
             NavigationPage.SetHasNavigationBar(this, Config.IsShowNavigationBar);
             InitializeComponent();
-            NokeyBoard();
 
             GetData();
 
@@ -92,9 +91,9 @@ namespace BRB6.View
                     // Get the root views and their descendants
                     var rootViewsAndTheirDescendants = visualCollectionViewElement.GetVisualTreeDescendants();
 
-                    // Find the Entry with the matching AutomationId (CodeWares)
+                    // Find the CustomEntry with the matching AutomationId (CodeWares)
                     var entryToFocus = rootViewsAndTheirDescendants
-                        .OfType<Entry>()
+                        .OfType<CustomEntry>()
                         .FirstOrDefault(e => e.AutomationId == tempSelected.CodeWares.ToString());
 
                     if (entryToFocus != null)
@@ -102,8 +101,8 @@ namespace BRB6.View
                         // Optionally move the Entry to a specific position before focusing
                         entryToFocus.TranslateTo(0, 0);
 
-                        // Focus the Entry
-                        entryToFocus.Focus();
+                        // Focus only on TSD with physical keyboard
+                        entryToFocus.FocusOnHardKeyboard();
                     }
                 });
             }
@@ -120,15 +119,6 @@ namespace BRB6.View
             _ = DisplayAlert("Збереження", res.TextError, "ok");            
         }
 
-        private void EntryFocused(object sender, FocusEventArgs e)
-        {
-            var entry = sender as Entry;
-                Dispatcher.Dispatch(() =>
-                {
-                    entry.CursorPosition = 0;
-                    entry.SelectionLength = entry.Text == null ? 0 : entry.Text.Length;
-                });
-        }
         private void SaveItem(object sender, EventArgs e)
         {
             var tempCodeWares = ((Entry)sender).AutomationId; 

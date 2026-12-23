@@ -36,20 +36,20 @@
                                 <Frame Style="{StaticResource FrameStyle}">
                                     <controls:CustomEntry Style="{StaticResource EntryStyle}"  
                                               AutomationId="{Binding ViewCode}"
-                                              Focused="EntryFocused"
+                                              SelectAllOnFocus="True"
                                               Text="{Binding InputQuantity}" 
                                               Unfocused="SaveItem"
                                               Completed="SaveItem"
-                                              Keyboard="{OnPlatform Telephone, iOS=Default}" />
+                                              InputType="Decimal" />
                                 </Frame>
                                 <Frame Style="{StaticResource FrameStyle}">
                                     <controls:CustomEntry Style="{StaticResource EntryStyle}"  
                                               AutomationId="{Binding CodeWares}"
                                               Unfocused="SaveItem"
-                                              Focused="EntryFocused"
+                                              SelectAllOnFocus="True"
                                               Completed="SaveItem"
                                               Text="{Binding QuantityOld}"
-                                              Keyboard="{OnPlatform Telephone, iOS=Default}" />
+                                              InputType="Decimal" />
                                 </Frame>
                             </StackLayout>
                         </Grid>

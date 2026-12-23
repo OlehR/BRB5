@@ -56,7 +56,7 @@ public partial class CustomEntryHandler : EntryHandler
 
     private static void MapCustomKeyboard(IEntryHandler handler, IEntry entry)
     {
-        if (entry is not CustomEntry ce || ce.InputType is eEntryInputType.Legacy or eEntryInputType.Text)
+        if (entry is not CustomEntry ce || ce.InputType == eEntryInputType.Text)
             EntryHandler.MapKeyboard(handler, entry);
 
         (handler as CustomEntryHandler)?.ApplyInputConfiguration();
@@ -70,7 +70,7 @@ public partial class CustomEntryHandler : EntryHandler
 
     private static void MapCustomIsPassword(IEntryHandler handler, IEntry entry)
     {
-        if (entry is not CustomEntry ce || ce.InputType is eEntryInputType.Legacy or eEntryInputType.Text)
+        if (entry is not CustomEntry ce || ce.InputType == eEntryInputType.Text)
             EntryHandler.MapIsPassword(handler, entry);
 
         (handler as CustomEntryHandler)?.ApplyInputConfiguration();
@@ -78,7 +78,7 @@ public partial class CustomEntryHandler : EntryHandler
 
     private static void MapCustomIsTextPredictionEnabled(IEntryHandler handler, IEntry entry)
     {
-        if (entry is not CustomEntry ce || ce.InputType is eEntryInputType.Legacy or eEntryInputType.Text)
+        if (entry is not CustomEntry ce || ce.InputType == eEntryInputType.Text)
             EntryHandler.MapIsTextPredictionEnabled(handler, entry);
 
         (handler as CustomEntryHandler)?.ApplyInputConfiguration();
@@ -86,7 +86,7 @@ public partial class CustomEntryHandler : EntryHandler
 
     private static void MapCustomIsSpellCheckEnabled(IEntryHandler handler, IEntry entry)
     {
-        if (entry is not CustomEntry ce || ce.InputType is eEntryInputType.Legacy or eEntryInputType.Text)
+        if (entry is not CustomEntry ce || ce.InputType == eEntryInputType.Text)
             EntryHandler.MapIsSpellCheckEnabled(handler, entry);
 
         (handler as CustomEntryHandler)?.ApplyInputConfiguration();
@@ -100,7 +100,7 @@ public partial class CustomEntryHandler : EntryHandler
 
     private static void MapCustomReturnType(IEntryHandler handler, IEntry entry)
     {
-        if (entry is not CustomEntry ce || ce.InputType is eEntryInputType.Legacy or eEntryInputType.Text)
+        if (entry is not CustomEntry ce || ce.InputType == eEntryInputType.Text)
             EntryHandler.MapReturnType(handler, entry);
 
         (handler as CustomEntryHandler)?.ApplyInputConfiguration();

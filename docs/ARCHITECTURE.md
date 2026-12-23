@@ -1,28 +1,38 @@
 # Розгорнута архітектура проєкту BRB5 / BRB6
 
-> Доповнення до [GEMINI.md](../GEMINI.md). Читай цей файл за потреби глибокого занурення в конкретний модуль, БД, конектори або підтримку обладнання.
+> Доповнення до [GEMINI.md](../GEMINI.md). Читай цей файл за потреби глибокого занурення в конкретний модуль, БД, конектори, `CustomEntryHandler` або підтримку обладнання. Практичні інструкції та правила використання компонентів — у [GUIDES.md](GUIDES.md).
 
 ---
 
 ## 1. Детальна карта модулів `BRB5.1` (`BRB6`)
 
 ### Ініціалізація, інфраструктура та хендлери
-- `BRB5.1/MauiProgram.cs` — реєстрація CommunityToolkit.Maui, FFImageLoading, BarcodeScanning, шрифтів `OpenSans`, `CodePagesEncodingProvider`, виклик `FormHandler.RemoveBorders()`.
+- `BRB5.1/MauiProgram.cs` — реєстрація CommunityToolkit.Maui, FFImageLoading, BarcodeScanning, глобального хендлера `AddHandler<CustomEntry, CustomEntryHandler>()`, шрифтів `OpenSans`, `CodePagesEncodingProvider`, виклик `FormHandler.RemoveBorders()`.
 - `BRB5.1/App.xaml.cs` — примусова світла тема (`AppTheme.Light`), кореневий `NavigationPage(new MainPage())`, глобальне логування `UnhandledException` / `UnobservedTaskException`, `InactivityTimer` (5 хв) для керування Android-прапором `WindowManagerFlags.KeepScreenOn`.
 - `BRB5.1/ProtoBRB.cs` — обчислення `WorkPath` / `GetPathDB`, встановлення `CultureInfo.InvariantCulture`, версії `Config.Ver`, визначення моделі ТЗД (`GetTypeScaner`), звуковий сигнал `PlayNativeBeep()`.
+- `BRB5.1/Handlers/CustomEntryHandler.cs` — спільний `partial class CustomEntryHandler : EntryHandler` із кастомними `Mapper` і `CommandMapper` (перехоплює `IView.Focus` до `ViewHandler.MapFocus`), делегує нативну логіку в `Platforms/Android/CustomEntryHandler.Android.cs` і `Platforms/iOS/CustomEntryHandler.iOS.cs`.
 - `BRB5.1/Handlers/FormHandler.cs` — прибирання рамок/підкреслення в `Entry` на Android та iOS.
 - `BRB5.1/LocationBrb.cs` — визначення GPS-координат пристрою та пошук найближчого магазину (`Warehouse`) по відстані.
 - `BRB5.1/DataJson.cs` — вбудовані JSON-фікстури (`ExpirationWares`) для тестування/налагодження.
 
 ### Платформна реалізація (`BRB5.1/Platforms/`)
 - **Android** (`BRB5.1/Platforms/Android/`):
-  - `MainActivity.cs` — вимикає нічну тему (`ModeNightNo`), ініціалізує `Config.SN` (Serial / AndroidId), `Config.NativeBase = new Native()`, перехоплює апаратні клавіші (`OnKeyDown` → `MainActivity.Key`), реєструє/знімає `MyBroadcastReceiver` у `OnResume`/`OnPause`, скидає `InactivityTimer` у `OnUserInteraction`.
+  - `MainActivity.cs` — `[Activity(..., MainLauncher = false, WindowSoftInputMode = SoftInput.StateAlwaysHidden)]`, вимикає нічну тему (`ModeNightNo`), ініціалізує `Config.SN` (Serial / AndroidId), `Config.NativeBase = new Native()`, перехоплює апаратні клавіші (`OnKeyDown` → `MainActivity.Key`), реєструє/знімає `MyBroadcastReceiver` у `OnResume`/`OnPause`, скидає `InactivityTimer` у `OnUserInteraction`.
+  - `AndroidManifest.xml` — задає `android:windowSoftInputMode="stateAlwaysHidden"`, `<activity-alias>` (`MainActivityDefault`, `MainActivitySpar`), статичний `<receiver>` і `FileProvider`.
+  - `CustomEntryHandler.Android.cs` — нативна реалізація `CustomEntryHandler` на `AppCompatEditText` (блокування екранної клавіатури на ТЗД, фільтрація цифр/дробових чисел, нормалізація `,` → `.`, збереження `SelectAllOnFocus`, вимкнення `EmojiCompatEnabled`).
   - `BarCodeBroadcastReceiver.cs` — обробка Intent-ів від вбудованих сканерів ТЗД та передача ШК у `Config.BarCode`.
   - `Native.cs` + `UtilAndroid.cs` — ресайз/стиснення JPEG (`ResizeImage`), визначення IPv4 пристрою (`GetIP`), перевірка та завантаження/встановлення нової версії APK (`CheckNewVerAsync`, `InstallAsync` через `Config.PathVer` / `Config.PathAPK`).
   - `IconService.cs` — динамічне перемикання іконки додатку через `<activity-alias>` (`MainActivityDefault` / `MainActivitySpar`) залежно від `eCompany`.
   - `AndroidStorageManager .cs` (зверни увагу на пробіл у назві файлу) — реалізація `IStorage` (`BRB5.1/PlatformDependency.cs`).
 - **iOS** (`BRB5.1/Platforms/iOS/`):
-  - `AppDelegate.cs`, `Program.cs`, `Native.cs`, `PhotoService.cs`, `Info.plist`.
+  - `AppDelegate.cs`, `Program.cs`, `Native.cs`, `PhotoService.cs`, `CustomEntryHandler.iOS.cs` (`NumberPad`/`DecimalPad`, `UIToolbar` із кнопкою «Готово»/«Далі», фільтрація вводу), `Info.plist`.
+
+### 1.1. Архітектура полів вводу (`CustomEntry` / `CustomEntryHandler`)
+У `BRB6` усі редаговані поля переведені на `<controls:CustomEntry>` (`BRB5.1/View/HelpClasses/CustomEntry.cs`) із глобальним хендлером `CustomEntryHandler` (старий `BaseContentPage.NokeyBoard()` видалено; `PriceChecker` лишив власний `PriceChecker/View/BaseContentPage.cs`). Детальні правила використання, параметри та XAML-приклади див. у [GUIDES.md](GUIDES.md#1-поля-вводу-та-керування-клавіатурою-customentry).
+
+- **Спільний рівень (`CustomEntry.cs`, `Handlers/CustomEntryHandler.cs`)**: `eEntryInputType` (`Text`/`Integer`/`Decimal`), `SelectAllOnFocus`, `CodeUnitToInputTypeConverter`, `ResolveSuppressSoftKeyboard()`, перехоплення `IView.Focus` через `CommandMapper` до `ViewHandler.MapFocus`, делегування `FocusForInputNative()` і `FocusSelectAllWithoutKeyboardNative()`.
+- **Android (`Platforms/Android/CustomEntryHandler.Android.cs`)**: вимикає `platformView.EmojiCompatEnabled = false` (фікс крашу AndroidX `EmojiTextWatcher` при two-way binding `decimal`, напр. `".9"` → `"0.9"`); блокує `ShowSoftInputOnFocus` і ховає клавіатуру на ТЗД (`!Config.IsSoftKeyboard`); використовує спільні `DecimalNumberKeyListener` + `DecimalInputFilter` (нормалізація `,` → `.`); зберігає виділення при повторному тапі (`_preserveSelectionOnNextTouch`); для полів із `HeightRequest < 36` скидає вертикальні падінги і вирівнює `GravityFlags.CenterVertical`.
+- **iOS (`Platforms/iOS/CustomEntryHandler.iOS.cs`)**: налаштовує `NumberPad` / `DecimalPad`, додає `UIToolbar` («Готово» / «Далі» для `ReturnType.Next`, викликає `Completed`), фільтрує символи у `ShouldChangeCharacters` (`OnIntegerShouldChangeCharacters` / `OnDecimalShouldChangeCharacters`) з урахуванням `MaxLength` і коректним зсувом курсора при заміні `,` → `.`.
 
 ### Екрани (`BRB5.1/View/`) за функціональними групами
 Роутинг виконується у `BRB5.1/View/MainPage.xaml.cs` за значенням `TypeDoc.KindDoc` (`eKindDoc`):
@@ -44,7 +54,7 @@
    - `CreateDoc.xaml(.cs)` — створення нового документа (`eTypeCreateDoc`).
    - `Act.xaml(.cs)` — робота з актами (`WaresAct`).
    - `LotsCheck.xaml(.cs)` — перевірка лотів (`eKindDoc.LotsCheck`, `eKindDoc.Lot`).
-   - `ManualInput.xaml(.cs)` — ручне введення коду/ШК/кількості.
+   - `ManualInput.xaml(.cs)` — ручне введення коду/ШК/кількості (переведено на `CollectionView` + `CustomEntry`).
    - `ScanBarCode.xaml(.cs)` — окремий режим сканування ШК (`eKindDoc.ScanBarCode`).
 4. **Аудити / Рейтинги (`View/Raiting/`)**:
    - `RaitingDoc.xaml(.cs)`, `RaitingDocGroup.xaml(.cs)`, `RaitingDocItem.xaml(.cs)` — проходження чек-листів та виставлення оцінок (`Ok`/`SoSo`/`Bad`/`NotKnow`).
@@ -55,8 +65,8 @@
    - `ExpirationDate.xaml(.cs)`, `ExpirationDateItem.xaml(.cs)` — контроль строків придатності (`DocWaresExpiration*`).
    - `PlanCheckPrice.xaml(.cs)`, `PlanCheckerPrice.xaml(.cs)` — планова перевірка цінників.
 6. **Допоміжні класи та шаблони (`View/HelpClasses/`, `Template/`)**:
-   - `BaseContentPage.cs` (SafeArea на iOS, вимкнення екранної клавіатури `NokeyBoard()` для `CustomEntry` на ТЗД), `CustomEntry.cs`, `Helper.cs` (фабрика `CameraView`), `KeyEventMessage.cs`, `TextLengthToFontSizeConverter.cs`.
-   - `Template/`: `QuestionTemplateSelector.cs`, `QuestionHeadTemplate`, `QuestionItemTemplate`, `QuestionChecklistTemplate`, `ExpirationDateElementTemplate`, `WareItemTemplate`, `SectionHeaderTemplate`, `MRDialog`, `SaveChangesPopup`, `IViewRDI.cs`.
+   - `BaseContentPage.cs` (лише SafeArea на iOS через `SetUseSafeArea(true)`), `CustomEntry.cs` (`eEntryInputType`, `CustomEntry`, `CodeUnitToInputTypeConverter`), `Helper.cs` (фабрика `CameraView`), `KeyEventMessage.cs`, `TextLengthToFontSizeConverter.cs`.
+   - `Template/`: `QuestionTemplateSelector.cs`, `QuestionHeadTemplate`, `QuestionItemTemplate`, `QuestionChecklistTemplate`, `ExpirationDateElementTemplate`, `WareItemTemplate`, `SectionHeaderTemplate`, `MRDialog` (`DialogTitle`, `EntryInputType`, `FocusEntry()`), `SaveChangesPopup`, `IViewRDI.cs`.
 
 ---
 
@@ -71,7 +81,7 @@
 | Chainway (`C61`, `C61P`, `C66`, `MC95`), Newland (`NLS_MT67`, `NLS_MT93`), Bita (`BitaHC61`), Metapace (`MetapaceM_K4`), MEFERI (`MEFERI_ME61`) | `com.scanner.broadcast` | `data` | `string` |
 | Звичайний смартфон / iOS (`Camera`, `iOS`) | Не використовує BroadcastReceiver | Камера (`BarcodeScanning.Native.Maui`) | UI-подія |
 
-> Примітка: у `Model/Config.cs` властивість `IsCreateBroadcastReceiver` вимикає створення `MyBroadcastReceiver` для `PM550`, `ChainwayC61`, `BitaHC61` та камерних режимів; `IsSoftKeyboard` визначає, чи показувати екранну клавіатуру.
+> Примітка: у `Model/Config.cs` властивість `IsCreateBroadcastReceiver` вимикає створення `MyBroadcastReceiver` для `PM550`, `ChainwayC61`, `BitaHC61` та камерних режимів; `IsSoftKeyboard` визначає, чи має пристрій фізичну клавіатуру (використовується зокрема в `CustomEntry.ResolveSuppressSoftKeyboard()`).
 
 ---
 
@@ -103,7 +113,7 @@
 
 ## 4. Шар конекторів (`BL/Connector/`) та парсинг ШК
 
-- **Базовий клас** (`Model/Connector.cs`): визначає віртуальний контракт (`LoginAsync`, `LoadGuidDataAsync`, `LoadDocsDataAsync`, `SendDocsDataAsync`, `CreateDoc`, `SendLogPrice`, `SendRatingAsync`, `SendRatingFilesAsync`, `PrintHTTP`, `GetPrice`, `GetTypeDoc`) та універсальний парсер `ParsedBarCode(string, bool)` на основі правил `CustomerBarCode` із сервера (вагові/штучні ШК, цінники, артикули, SKU, купони, MatrixCode `010...`).
+- **Базовий клас** (`Model/Connector.cs`): визначає віртуальний контракт (`LoginAsync`, `LoadGuidDataAsync`, `LoadDocsDataAsync`, `SendDocsDataAsync`, `CreateDoc`, `SendLogPrice`, `SendRatingAsync`, `SendRatingFilesAsync`, `PrintHTTP`, `GetPrice`, `GetTypeDoc`) та універсальний парсер `ParsedBarCode(string, bool)` (зберігає `IsHandInput = pIsHandInput`) на основі правил `CustomerBarCode` із сервера (вагові/штучні ШК, цінники, артикули, SKU, купони, MatrixCode `010...`).
 - **Фабрика** (`BL/Connector/ConnectorBase.cs`): `GetInstance()` повертає єдиний екземпляр `ConnectorUniversal`; `SaveGuide()` пакетно зберігає довідники в `DB` з оновленням `Config.OnProgress`.
 - **Основний конектор** (`BL/Connector/ConnectorUniversal.cs`): працює з API через `GetDataHTTP` (ендпоїнти `DCT/Login`, `DCT/GetGuid` тощо). При `Config.LocalCompany == eCompany.Sim23` створює внутрішній `СonnectorLocal = new ConnectorSE()` для специфічних локальних операцій.
 - **Спеціалізовані / legacy конектори**:
@@ -119,6 +129,7 @@
 Окремий MAUI-додаток (`PriceChecker/PriceChecker.csproj`), який перевикористовує `BL`, `Model` та `../UniCS.TM/*`:
 - **Старт**: `MauiProgram.cs` задає `Config.Company = eCompany.Universal`, а на Windows переводить вікно у `AppWindowPresenterKind.FullScreen`. `App.xaml.cs` читає `appsettings.json` (`ComPortScaner`, `Login`, `Password`), запускає `ScanerCom` (9600 baud, `SerialPortStream`), фіксує розмір вікна `1024×768` та при необробленій помилці запускає `explorer.exe` для відновлення оболонки кіоска.
 - **Навігація (`AppShell.xaml`)**: стартова `View/SplashPage.xaml(.cs)` (автологін, завантаження довідників, брендинг за `Config.CodeTM`: Vopak / Spar / Koshik, прийом ШК зі сканера або екранної клавіатури `NumericKeyboard`), перехід у `View/CustomerInfo.xaml` (для покупця) або авторизовані Flyout-розділи `View/AdminPriceChecker.xaml` (перевірка цін і пакетів з автоповерненням по таймеру 60 с), `View/PrintPage.xaml` та `View/PrintWares.xaml` (установка цін і друк пакетів).
+- **Клавіатура**: має власні `PriceChecker/View/BaseContentPage.cs` (`NokeyBoard()`) і `PriceChecker/View/CustomEntry.cs` (не використовує `BRB6.Handlers.CustomEntryHandler`).
 
 ---
 
@@ -129,4 +140,3 @@
 - `BRB5/BRB5Core` — проміжний етап міграції на `.NET 8 MAUI` (бібліотека).
 - `ZXing.Net.Mobile/`, `ZXing.Net.Mobile.Forms/`, `Art/` — локальні вихідники сканера ZXing для Xamarin.Forms.
 - `Test/Test.csproj` — стара `net5.0` консольна утиліта для ручних експериментів (посилається на старий `BRB5.csproj`).
-

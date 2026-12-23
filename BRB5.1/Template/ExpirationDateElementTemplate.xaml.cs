@@ -24,7 +24,6 @@ public partial class ExpirationDateElementTemplate : ContentView
     {
         InitializeComponent();
 
-        NokeyBoard();
         var backgroundColorBinding = new Binding
         {
             Path = "DM.GetColor",
@@ -60,9 +59,9 @@ public partial class ExpirationDateElementTemplate : ContentView
     }
     private void KeyboardSelection()
     {
-        QuantityEntry.Keyboard = DM.CodeUnit == Config.GetCodeUnitWeight
-            ? Keyboard.Telephone
-            : Keyboard.Numeric;
+        QuantityEntry.InputType = DM.CodeUnit == Config.GetCodeUnitWeight
+            ? eEntryInputType.Decimal
+            : eEntryInputType.Integer;
     }
 
     bool IsExpirationDateSelected = false;
@@ -238,25 +237,10 @@ public partial class ExpirationDateElementTemplate : ContentView
         foreach (var label in _historyLabels)
             label.FontSize = _isLotHistoryExpanded ? 20 : 12;
     }
-    private void QuantityFocused(object sender, FocusEventArgs e)
-    {
-        Dispatcher.Dispatch(() =>
-        {
-            QuantityEntry.CursorPosition = 0;
-            QuantityEntry.SelectionLength = QuantityEntry.Text == null ? 0 : QuantityEntry.Text.Length;
-            
-        });
-    }
 
     private void Back(object sender, EventArgs e)
     {
         RequestReturnToMainContent?.Invoke(_DM);
     }
 
-    internal bool IsLegacyNoKeyboard { get; private set; }
-
-    protected void NokeyBoard()
-    {
-        IsLegacyNoKeyboard = true;
-    }
 }

@@ -1,10 +1,10 @@
 # BRB5 / BRB6 — Карта навігації проєкту
 
-> Компактна карта Solution `BRB6.sln`. Розгорнутий опис екранів, таблиць SQLite, конекторів, ТЗД-сканерів і кіоска `PriceChecker` читай за потреби у [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+> Компактна карта `BRB6.sln`. Деталі модулів, `CustomEntryHandler`, SQLite, конекторів, ТЗД-сканерів і `PriceChecker` — у [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); практичні інструкції та правила розробки (`CustomEntry`/клавіатура, міграції БД, `Config.BarCode`, нові екрани, іконки) — у [docs/GUIDES.md](docs/GUIDES.md) (читати за потреби).
 
 ## 1. Опис, стек і ключові версії
 
-Мобільна ТЗД-система та кіоск прайсчекера для роздрібної торгівлі (SPAR / Вопак / Sim23 / Універсальний): складські документи, перевірка цінників, терміни придатності, аудити/рейтинги.
+Мобільна ТЗД-система та кіоск прайсчекера для ритейлу (SPAR / Вопак / Sim23 / Універсальний): документи, перевірка цінників, терміни придатності, аудити/рейтинги.
 
 - **Мова / SDK**: C#, `.NET 9` (`net9.0`, `net9.0-android`, `net9.0-ios`; у `PriceChecker` також `net9.0-maccatalyst`, `net9.0-windows10.0.19041.0`), `Nullable=disable`.
 - **UI (`.NET MAUI`, різні версії у двох клієнтах)**:
@@ -29,9 +29,9 @@
 ## 3. Точки входу, ключові шари та потоки даних
 
 ### Головні файли для точкового читання
-- **Старт `BRB6`**: `BRB5.1/MauiProgram.cs`, `BRB5.1/App.xaml.cs` (винятки, `InactivityTimer` + `KeepScreenOn`), `BRB5.1/ProtoBRB.cs` (`Init()`, `GetPathDB`, визначення ТЗД), `BRB5.1/View/MainPage.xaml.cs` (логін, автооновлення APK, роутинг `eKindDoc`).
-- **Платформа `BRB6`**: `BRB5.1/Platforms/Android/MainActivity.cs` (кнопки `Key`, `MyBroadcastReceiver`), `BRB5.1/Platforms/Android/BarCodeBroadcastReceiver.cs`, `BRB5.1/Platforms/Android/Native.cs`, `BRB5.1/Platforms/Android/IconService.cs`, `BRB5.1/Platforms/iOS/Native.cs`.
-- **UI / VM `BRB6`**: `BRB5.1/View/Doc/*`, `BRB5.1/View/PriceCheck/PriceCheckSim23.xaml(.cs)`, `PriceCheckUniversal.xaml(.cs)`, `BRB5.1/View/Raiting/*`, `BRB5.1/View/ExpirationDate*.xaml(.cs)`, `BRB5.1/View/PlanCheck*.xaml(.cs)`, `BRB5.1/View/Settings.xaml(.cs)`, `BRB5.1/ViewModel/PriceCheckVM.cs`, `BRB5.1/ViewModel/DocItemCheckVM.cs`, `BRB5.1/View/HelpClasses/BaseContentPage.cs`.
+- **Старт `BRB6`**: `BRB5.1/MauiProgram.cs` (плагіни + `CustomEntryHandler`), `BRB5.1/App.xaml.cs` (винятки, `InactivityTimer` + `KeepScreenOn`), `BRB5.1/ProtoBRB.cs` (`Init()`, `GetPathDB`, визначення ТЗД), `BRB5.1/View/MainPage.xaml.cs` (логін, автооновлення APK, роутинг `eKindDoc`).
+- **Платформа `BRB6`**: `BRB5.1/Platforms/Android/MainActivity.cs` (`Key`, `MyBroadcastReceiver`, `StateAlwaysHidden`), `BRB5.1/Platforms/Android/BarCodeBroadcastReceiver.cs`, `BRB5.1/Platforms/Android/Native.cs`, `BRB5.1/Platforms/Android/IconService.cs`, `BRB5.1/Platforms/iOS/Native.cs`.
+- **UI / VM / Handlers `BRB6`**: `BRB5.1/View/Doc/*`, `BRB5.1/View/PriceCheck/PriceCheckSim23.xaml(.cs)`, `PriceCheckUniversal.xaml(.cs)`, `BRB5.1/View/Raiting/*`, `BRB5.1/View/ExpirationDate*.xaml(.cs)`, `BRB5.1/View/PlanCheck*.xaml(.cs)`, `BRB5.1/View/Settings.xaml(.cs)`, `BRB5.1/ViewModel/PriceCheckVM.cs`, `BRB5.1/ViewModel/DocItemCheckVM.cs`, `BRB5.1/View/HelpClasses/BaseContentPage.cs`, `BRB5.1/View/HelpClasses/CustomEntry.cs`, `BRB5.1/Handlers/CustomEntryHandler.cs`, `BRB5.1/Platforms/{Android,iOS}/CustomEntryHandler.*.cs`.
 - **Бізнес-логіка та БД**: `BL/BL.cs` (`GetBL`, `SendLogPrice`, `PrintPackage`, `GetWaresFromBarcode`), `BL/BL_Main.cs` (`Init`, таймер довідників), `BL/BL_Doc.cs`, `BL/BL_PriceCheck.cs` (`FoundWares`, подвійне сканування), `BL/BL_Raiting.cs`, `BL/BL_Settings.cs` (`SaveSettings`, `GenApiUrl`), `BL/DB.cs` (схема/міграції SQLite).
 - **Мережа та моделі**: `BL/Connector/ConnectorBase.cs`, `BL/Connector/ConnectorUniversal.cs`, `BL/Connector/ConnectorSE.cs`, `BL/Connector/GetDataHTTP.cs` (failover URL через `;`), `Model/Config.cs`, `Model/Connector.cs` (`ParsedBarCode`), `Model/Enum.cs`.
 - **`PriceChecker`**: `PriceChecker/MauiProgram.cs`, `PriceChecker/App.xaml.cs`, `PriceChecker/AppShell.xaml`, `PriceChecker/ScanerCom.cs`, `PriceChecker/View/SplashPage.xaml.cs`, `PriceChecker/View/AdminPriceChecker.xaml.cs`.
@@ -43,28 +43,24 @@
    - *Камера (iOS / смартфон)*: `BarcodeScanning.CameraView` → `OnDetectionFinished`.
    - *Кіоск Windows*: COM-порт → `ScanerCom.OnDataReceived`.
 3. **Прайсчек**: ШК → `PriceCheckVM` → `BL.FoundWares()` → `Connector.ParsedBarCode()` → `Connector.GetPrice()` (онлайн) або `DB.GetScanData()` (офлайн) → запис у `LogPrice` → `BL.SendLogPrice()` / `BL.PrintPackage()`.
-4. **Документи / Рейтинги / Терміни**: вибір `TypeDoc` у `MainPage` → завантаження (`ConnectorUniversal`) у `Doc`/`DocWaresSample`/`Raiting*`/`DocWaresExpiration*` → редагування в SQLite → вивантаження на сервер (плюс `SendRatingFilesAsync` для фото/відео).
+4. **Документи / Рейтинги / Терміни**: `TypeDoc` у `MainPage` → завантаження (`ConnectorUniversal`) у `Doc`/`DocWaresSample`/`Raiting*`/`DocWaresExpiration*` → редагування в SQLite → вивантаження на сервер (плюс `SendRatingFilesAsync` для медіа).
 
 ## 4. Команди збірки, запуску та тестування
 
 > Передумова: поруч із репозиторієм має лежати `../UniCS.TM` (`Model`, `Utils`, `UtilNetwork`) і встановлені MAUI workloads (`maui-android`, `maui-ios`, `maui-windows`).
 
 - **Бібліотеки (`Model` + `BL`)**: `dotnet build BL/BL.csproj -c Debug`
-- **`BRB6` Android (Debug / Release APK)**:
-  - `dotnet build BRB5.1/BRB6.csproj -f net9.0-android -c Debug`
-  - `dotnet publish BRB5.1/BRB6.csproj -f net9.0-android -c Release`
-- **`BRB6` iOS (macOS / парний Mac)**: `dotnet build BRB5.1/BRB6.csproj -f net9.0-ios -c Debug`
-- **`PriceChecker` (Windows / Android)**:
-  - `dotnet build PriceChecker/PriceChecker.csproj -f net9.0-windows10.0.19041.0 -c Debug`
-  - `dotnet build PriceChecker/PriceChecker.csproj -f net9.0-android -c Debug`
-- **Весь Solution**: `dotnet build BRB6.sln -c Debug` (на Windows потребує Mac для `net9.0-ios`, тому зазвичай збирають конкретний `.csproj` з `-f`).
+- **`BRB6` Android**: `dotnet build BRB5.1/BRB6.csproj -f net9.0-android -c Debug` | Release APK: `dotnet publish BRB5.1/BRB6.csproj -f net9.0-android -c Release`
+- **`BRB6` iOS (macOS / Mac)**: `dotnet build BRB5.1/BRB6.csproj -f net9.0-ios -c Debug`
+- **`PriceChecker`**: `dotnet build PriceChecker/PriceChecker.csproj -f net9.0-windows10.0.19041.0 -c Debug` (або `-f net9.0-android`)
+- **Весь Solution**: `dotnet build BRB6.sln -c Debug` (на Windows потребує Mac для `net9.0-ios`).
 - **Тести**: автоматизованих unit/UI тестів у `BRB6.sln` немає (`Test/` — застаріла чернетка).
 
 ## 5. Конфігураційні файли та правила/обмеження
 
 ### Конфігурація
 - `BRB5.1/BRB6.csproj` — версія (`ApplicationDisplayVersion`/`ApplicationVersion`), iOS signing, виключені файли.
-- `BRB5.1/Platforms/Android/AndroidManifest.xml` — дозволи, `FileProvider`, `<activity-alias>` для іконок, `<receiver>`.
+- `BRB5.1/Platforms/Android/AndroidManifest.xml` — дозволи, `windowSoftInputMode="stateAlwaysHidden"`, `FileProvider`, `<activity-alias>` для іконок, `<receiver>`.
 - `BRB5.1/Platforms/iOS/Info.plist` — дозволи камери/мікрофона/галереї/GPS, `UIUserInterfaceStyle=Light`.
 - `PriceChecker/appsettings.json` — `ComPortScaner`, `Login`, `Password` (у `.gitignore`, але `EmbeddedResource` у `.csproj` — потрібен локально для збірки).
 - Таблиця `Config` у `BRB6.db` — runtime-налаштування (`ApiUrl1..4`, `Company`, `CodeWarehouse`, `Login`, `TypeUsePrinter`, `IsTest`).
@@ -79,3 +75,4 @@
 7. **URL та секрети**: у `BL/BL_Settings.cs` (`GenApiUrl`) захардкоджені дефолтні URL-и компаній (вкл. Bitrix webhook); не комітити нові токени чи `PriceChecker/appsettings.json`.
 8. **Кіоск `PriceChecker` (Windows)**: `FullScreen`, фіксовані 1024×768, запуск `explorer.exe` при збої.
 9. **Підписка `Config.BarCode`**: екрани перепризначають статичний делегат — завжди відновлюй/відписуй його при виході зі сторінки.
+10. **Поля вводу та клавіатура (`BRB6`)**: редаговані поля робити через `<controls:CustomEntry>` (не `<Entry>`, без `Keyboard="..."` для чисел; `BaseContentPage.NokeyBoard()` видалено) — покрокові правила й приклади у [docs/GUIDES.md](docs/GUIDES.md).

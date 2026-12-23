@@ -41,12 +41,6 @@ public partial class CustomEntryHandler
         platformView.FocusChange += OnPlatformFocusChange;
         platformView.Touch += OnPlatformTouch;
 
-        if (VirtualView is CustomEntry entry && entry.InputType == eEntryInputType.Legacy)
-        {
-            entry.ParentChanged += OnEntryHierarchyChanged;
-            entry.Loaded += OnEntryHierarchyChanged;
-        }
-
         ApplyInputConfiguration();
     }
 
@@ -55,21 +49,12 @@ public partial class CustomEntryHandler
         platformView.FocusChange -= OnPlatformFocusChange;
         platformView.Touch -= OnPlatformTouch;
 
-        if (VirtualView is CustomEntry entry)
-        {
-            entry.ParentChanged -= OnEntryHierarchyChanged;
-            entry.Loaded -= OnEntryHierarchyChanged;
-        }
-
         _defaultKeyListener = null;
         _hasAppliedConfig = false;
         _preserveSelectionOnNextTouch = false;
 
         base.DisconnectHandler(platformView);
     }
-
-    private void OnEntryHierarchyChanged(object sender, EventArgs e)
-        => ApplyInputConfiguration();
 
     private void OnPlatformFocusChange(object sender, Android.Views.View.FocusChangeEventArgs e)
     {
@@ -280,13 +265,10 @@ public partial class CustomEntryHandler
                     break;
 
                 case eEntryInputType.Text:
+                default:
                     if (editText.KeyListener is DigitsKeyListener or DecimalNumberKeyListener && _defaultKeyListener != null)
                         editText.KeyListener = _defaultKeyListener;
                     SetInputFilters(editText, maxLength, null);
-                    break;
-
-                case eEntryInputType.Legacy:
-                default:
                     break;
             }
 

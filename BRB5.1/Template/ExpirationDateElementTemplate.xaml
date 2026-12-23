@@ -86,7 +86,8 @@
                         FontSize="Large"/>
             <Frame Style="{StaticResource FrameStyle}" Grid.Column="1" Grid.Row="1">
                 <controls:CustomEntry x:Name="QuantityEntry"
-                                      Focused="QuantityFocused"
+                                      InputType="Integer"
+                                      SelectAllOnFocus="True"
                                       Text="{Binding DM.QuantityInput}"
                                       Style="{StaticResource EntryStyle}"/>
             </Frame>

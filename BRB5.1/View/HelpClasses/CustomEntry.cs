@@ -1,20 +1,14 @@
 ﻿using System.Globalization;
 using BRB5.Model;
-using BRB6.Template;
 
 namespace BRB6.View
 {
     public enum eEntryInputType
     {
         /// <summary>
-        /// Перехідний режим для немігрованих сторінок (підтримка старого NokeyBoard()).
+        /// Текстовий ввід (логін, пароль, URL, фільтри, номери накладних) — екранна клавіатура завжди дозволена.
         /// </summary>
-        Legacy = 0,
-
-        /// <summary>
-        /// Текстовий ввід (логін, пароль, URL, фільтри) — екранна клавіатура завжди дозволена.
-        /// </summary>
-        Text,
+        Text = 0,
 
         /// <summary>
         /// Цілі числа (штрихкод, штучний товар) — на Android ТЗД з фіз. клавою екранна клавіатура заблокована;
@@ -36,7 +30,7 @@ namespace BRB6.View
                 nameof(InputType),
                 typeof(eEntryInputType),
                 typeof(CustomEntry),
-                eEntryInputType.Legacy);
+                eEntryInputType.Text);
 
         public eEntryInputType InputType
         {
@@ -95,36 +89,7 @@ namespace BRB6.View
         }
 
         internal bool ResolveSuppressSoftKeyboard()
-        {
-            if (Config.IsSoftKeyboard)
-                return false;
-
-            return InputType switch
-            {
-                eEntryInputType.Integer => true,
-                eEntryInputType.Decimal => true,
-                eEntryInputType.Text => false,
-                eEntryInputType.Legacy => IsInsideLegacyNoKeyboardHost(),
-                _ => false
-            };
-        }
-
-        private bool IsInsideLegacyNoKeyboardHost()
-        {
-            Element current = Parent;
-            while (current != null)
-            {
-                if (current is BaseContentPage page)
-                    return page.IsLegacyNoKeyboard;
-
-                if (current is ExpirationDateElementTemplate template && template.IsLegacyNoKeyboard)
-                    return true;
-
-                current = current.Parent;
-            }
-
-            return false;
-        }
+            => !Config.IsSoftKeyboard && InputType is eEntryInputType.Integer or eEntryInputType.Decimal;
     }
 
     public class CodeUnitToInputTypeConverter : IValueConverter
@@ -135,22 +100,6 @@ namespace BRB6.View
                 return eEntryInputType.Decimal;
 
             return eEntryInputType.Integer;
-        }
-
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            throw new NotImplementedException();
-        }
-    }
-
-    public class CodeUnitToKeyboardConverter : IValueConverter
-    {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            if (DeviceInfo.Platform == DevicePlatform.iOS) return Keyboard.Default;
-            if (value is int codeUnit && codeUnit == Config.GetCodeUnitWeight) return Keyboard.Telephone;
-
-            return Keyboard.Numeric;
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
