@@ -16,9 +16,10 @@ namespace BRB6.View
     {
         private ObservableCollection<DocWaresEx> _ListWares;
         public ObservableCollection<DocWaresEx> ListWares { get { return _ListWares; } set { _ListWares = value; OnPropertyChanged(nameof(ListWares)); } }
-        
+
         DocWaresEx _ScanData;
-        public DocWaresEx ScanData { get { return _ScanData; } set { _ScanData = value; OnPropertyChanged(nameof(ScanData)); } }
+        public DocWaresEx ScanData { get { return _ScanData; } set { _ScanData = value; OnPropertyChanged(nameof(ScanData)); OnPropertyChanged(nameof(HasScanData)); } }
+        public bool HasScanData => ScanData != null;
         protected DB db => DB.Db;
         private Connector c;
         BL.BL Bl = BL.BL.GetBL();
@@ -63,7 +64,7 @@ namespace BRB6.View
         private List<BRB5.Model.DB.Reason> Reasons = new();
         private BRB5.Model.DB.Reason _defaultReason = new BRB5.Model.DB.Reason { CodeReason = 0, NameReason = "— без причини —" };
         private BRB5.Model.DB.Reason _selectedReason;
-        public BRB5.Model.DB.Reason SelectedReason { get => _selectedReason; set { if (_selectedReason != value) { _selectedReason = value;  OnPropertyChanged(nameof(SelectedReason)); } } }
+        public BRB5.Model.DB.Reason SelectedReason { get => _selectedReason; set { if (_selectedReason != value) { _selectedReason = value; OnPropertyChanged(nameof(SelectedReason)); } } }
         // Додаємо властивості для керування видимістю елементів
         public bool IsNotSim23 => Config.LocalCompany != eCompany.Sim23;
         public bool IsOldPanelVisible => Config.IsVisF_Keys;
@@ -76,15 +77,14 @@ namespace BRB6.View
         {
             IsShowAddAuto = pTypeDoc.IsAddAuto;
             InitializeComponent();
-            NokeyBoard();
             DocId = pDocId;
             TypeDoc = pTypeDoc != null ? pTypeDoc : Config.GetDocSetting(pDocId.TypeDoc);
             c = ConnectorBase.GetInstance();
             var tempListWares = db.GetDocWares(pDocId, eTypeResult.OnlyInput, eTypeOrder.Scan);
-            if(tempListWares.Any())
+            if (tempListWares.Any())
                 foreach (var t in tempListWares) { t.Ord = -1; }
             _originalListWares = tempListWares == null ? new ObservableCollection<DocWaresEx>() : new ObservableCollection<DocWaresEx>(tempListWares);
-            ListWares = new ObservableCollection<DocWaresEx>(_originalListWares);            
+            ListWares = new ObservableCollection<DocWaresEx>(_originalListWares);
 
             if (ListWares.Any())
             {
@@ -93,16 +93,16 @@ namespace BRB6.View
             }
             else OrderDoc = 0;
             NavigationPage.SetHasNavigationBar(this, Config.IsShowNavigationBar);
-            
+
             Reason = db.GetReason(TypeDoc.LevelReason, true);
             _defaultReason = Reason.FirstOrDefault(r => r.CodeReason == 0);
-            if (_defaultReason == null)  _defaultReason = new BRB5.Model.DB.Reason {CodeReason = 0,NameReason = "— без причини —"};  
+            if (_defaultReason == null) _defaultReason = new BRB5.Model.DB.Reason { CodeReason = 0, NameReason = "— без причини —" };
             PopulateReasonOptions();
 
             this.BindingContext = this;
         }
 
-        private void HandBarCode(object sender, EventArgs e)=> BarCode(inputBarCode.Text, true);
+        private void HandBarCode(object sender, EventArgs e) => BarCode(inputBarCode.Text, true);
         void BarCode(string pBarCode) => BarCode(pBarCode, false);
         void BarCode(string pBarCode, bool IsHandInput)
         {
@@ -115,17 +115,26 @@ namespace BRB6.View
 
                 if (ScanData.QuantityBarCode > 0) ScanData.InputQuantity = ScanData.QuantityBarCode;
                 else inputQ.Text = "";
-                inputQ.Keyboard = DeviceInfo.Platform == DevicePlatform.iOS ? Keyboard.Default : ScanData.CodeUnit == Config.GetCodeUnitWeight ? Keyboard.Telephone : Keyboard.Numeric;
-                inputBarCode.IsReadOnly = true;
 
-                inputQ.IsReadOnly = true;
-                inputQ.Focus();
-                inputQ.IsReadOnly = false;
+                bool needsConfirmation = !ScanData.IsRecord &&
+                    (TypeDoc.TypeControlQuantity == eTypeControlDoc.Ask || TypeDoc.TypeControlQuantity == eTypeControlDoc.Control);
+
+                var targetInputType = ScanData.CodeUnit == Config.GetCodeUnitWeight ? eEntryInputType.Decimal : eEntryInputType.Integer;
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    inputQ.InputType = targetInputType;
+                    if (!needsConfirmation)
+                    {
+                        inputBarCode.IsReadOnly = true;
+                        if (!IsAddAuto)
+                            inputQ.FocusForInput();
+                    }
+                });
                 //AddWare();
             }
-            if(IsAddAuto && ScanData != null)
+            if (IsAddAuto && ScanData != null)
             {
-                if(ScanData.InputQuantity == 0) ScanData.InputQuantity = 1;
+                if (ScanData.InputQuantity == 0) ScanData.InputQuantity = 1;
                 AddWare();
             }
             OnPropertyChanged(nameof(InputQuantity));
@@ -162,10 +171,10 @@ namespace BRB6.View
                 ScanData.Quantity = ScanData.InputQuantity * ScanData.Coefficient;
                 ScanData.OrderDoc = ++OrderDoc;
                 ScanData.Ord = -1;
-                ScanData.NameReason= Reason.FirstOrDefault(r => r.CodeReason == ScanData.CodeReason)?.NameReason ?? "";
+                ScanData.NameReason = Reason.FirstOrDefault(r => r.CodeReason == ScanData.CodeReason)?.NameReason ?? "";
                 if (db.ReplaceDocWares(ScanData))
                 {
-                    ScanData.InputQuantity=ScanData.Quantity;
+                    ScanData.InputQuantity = ScanData.Quantity;
                     ScanData.Coefficient = 1;
                     ListWares.Insert(0, ScanData);
                     foreach (var ware in ListWares)
@@ -173,38 +182,50 @@ namespace BRB6.View
                         if (ware.CodeWares == ScanData.CodeWares) ware.Ord = -1;
                     }
                     CollectionViewWares.SelectedItem = ListWares[0];
-                    if(!IsAddAuto)                    
+                    if (!IsAddAuto)
                         ScanData = null;
                     InputQuantity = 0;
                     ReasonPicker.SelectedItem = _defaultReason;
                 }
-                inputQ.Unfocus();
                 inputBarCode.IsReadOnly = false;
+                inputQ.Unfocus();
+                inputBarCode.FocusOnHardKeyboard();
 
                 RestQuantity = 0;
             }
-        }    
+        }
+
+        private void ClearCurrentScan()
+        {
+            ScanData = null;
+            RestQuantity = 0;
+            InputQuantity = 0;
+            inputQ.Text = "";
+            inputBarCode.IsReadOnly = false;
+            inputQ.Unfocus();
+            inputBarCode.FocusOnHardKeyboard();
+        }
 
         private void UnfocusedInputQ(object sender, FocusEventArgs e)
         {
-            if (ScanData != null)
+            if (ScanData != null && !IsAddAuto)
             {
                 if (!inputQ.IsFocused && ScanData.InputQuantity == 0)
                 {
                     inputBarCode.IsReadOnly = true;
-                    inputQ.Focus();
+                    Dispatcher.Dispatch(() => inputQ.FocusForInput());
                 }
                 //else
                 //    AddWare();
             }
         }
-        
+
         protected override void OnAppearing()
         {
             base.OnAppearing();
             if (IsVisScan)
             {
-                BarcodeScaner=Helper.GetCameraView(true);
+                BarcodeScaner = Helper.GetCameraView(true);
                 BarcodeScaner.OnDetectionFinished += CameraView_OnDetectionFinished;
                 GridZxing.Children.Add(BarcodeScaner);
             }
@@ -212,7 +233,7 @@ namespace BRB6.View
             if (!IsSoftKeyboard)
             {
 #if ANDROID
-            MainActivity.Key+= OnPageKeyDown;
+                MainActivity.Key += OnPageKeyDown;
 #endif
             }
         }
@@ -224,7 +245,7 @@ namespace BRB6.View
             if (!IsSoftKeyboard)
             {
 #if ANDROID
-            MainActivity.Key-= OnPageKeyDown;
+                MainActivity.Key -= OnPageKeyDown;
 #endif
             }
 
@@ -250,18 +271,24 @@ namespace BRB6.View
                             ScanData.IsRecord = true;
                             ScanData.QuantityMax = decimal.MaxValue;
                             FindWareByBarCodeAsync(TempBarcode);
+                            MainThread.BeginInvokeOnMainThread(() =>
+                            {
+                                inputBarCode.IsReadOnly = true;
+                                if (!IsAddAuto)
+                                    inputQ.FocusForInput();
+                            });
                         }
-                        else ScanData = null;
+                        else ClearCurrentScan();
                         return;
                     }
                     if (TypeDoc.TypeControlQuantity == eTypeControlDoc.Control)
                     {
                         await DisplayAlert("Товар відсутній в документі", ScanData.NameWares, "Ok");
-                        ScanData = null;
+                        ClearCurrentScan();
                         return;
                     }
                 }
-                
+
                 // Контроль залишків при пошуку/скануванні
                 if (TypeDoc.IsControlRest)
                 {
@@ -271,8 +298,7 @@ namespace BRB6.View
                     if (RestQuantity <= 0)
                     {
                         await DisplayAlert("Відсутні залишки", $"Товар: {ScanData.NameWares}\nЗалишок на складі відсутній.", "Ok");
-                        ScanData = null;
-                        RestQuantity = 0;
+                        ClearCurrentScan();
                         return;
                     }
                 }
@@ -289,13 +315,11 @@ namespace BRB6.View
                 }
             }
         }
-
-        private void Reset(object sender, EventArgs e) 
-        { 
+        
+        private void Reset(object sender, EventArgs e)
+        {
             Bl.Reset(ScanData, ListWares);
-            ScanData = null;
-            inputQ.Unfocus();
-            inputBarCode.IsReadOnly = false;
+            ClearCurrentScan();
         }
         private void ResetAndAdd(object sender, EventArgs e)
         {
@@ -307,7 +331,7 @@ namespace BRB6.View
         {
             if (ScanData != null)
                 ScanData.Quantity = ScanData.InputQuantity * ScanData.Coefficient;
-        }       
+        }
 
         private void Up(object sender, EventArgs e)
         {
@@ -333,7 +357,7 @@ namespace BRB6.View
 
                 if (selectedIndex < ListWares.Count - 1)
                 {
-                    CollectionViewWares.SelectedItem = ListWares[selectedIndex + 1]; 
+                    CollectionViewWares.SelectedItem = ListWares[selectedIndex + 1];
                     CollectionViewWares.ScrollTo(CollectionViewWares.SelectedItem, position: ScrollToPosition.Center, animate: false);
                 }
                 OnPropertyChanged(nameof(ListWares));
@@ -355,7 +379,7 @@ namespace BRB6.View
             }
         }
 
-        private void CompletedInputQ(object sender, EventArgs e) {  AddWare(); }
+        private void CompletedInputQ(object sender, EventArgs e) { AddWare(); }
 
         /*private void PopulateReasonOptions()
         {
@@ -458,38 +482,27 @@ namespace BRB6.View
             ReasonPicker.SelectedItem = _defaultReason;
         }
 
+        private void OnReasonPickerHandlerChanged(object sender, EventArgs e)
+        {
+#if ANDROID
+            if (ReasonPicker.Handler?.PlatformView is Android.Views.View nativeView)
+            {
+                nativeView.Focusable = false;
+                nativeView.FocusableInTouchMode = false;
+            }
+#endif
+        }
+
         private void ReasonPicker_SelectedIndexChanged(object sender, EventArgs e)
         {
-            ReasonPicker.IsEnabled = false;
-            if (!IsVisScan)
-            {
-                inputQ.IsReadOnly = true;
-                inputQ.Focus();
-                inputQ.IsReadOnly = false;
-            }
-            else inputQ.Focus();
-
             if (ReasonPicker.SelectedItem is BRB5.Model.DB.Reason selectedReason && ScanData != null)
             {
                 if (selectedReason.CodeReason == 0 && DocId.CodeReason == 1) ScanData.CodeReason = -1;
                 else ScanData.CodeReason = selectedReason.CodeReason;
             }
-        }
-        private void ReasonUnfocus(object sender, FocusEventArgs e)
-        {
-            ReasonPicker.IsEnabled = false;
-            if (!IsVisScan)
-            {
-                inputQ.IsReadOnly = true;
-                inputQ.Focus();
-                inputQ.IsReadOnly = false;
-            }
-            else inputQ.Focus();
-        }
-        private void ReasonFocus(object sender, TappedEventArgs e)
-        {
-            ReasonPicker.IsEnabled = true;
-            ReasonPicker.Focus();
+
+            if (ScanData != null && !IsAddAuto)
+                Dispatcher.Dispatch(() => inputQ.FocusForInput());
         }
 
         private void OnListViewWaresItemTapped(object sender, TappedEventArgs e)
@@ -530,7 +543,7 @@ namespace BRB6.View
                 default:
                     return;
             }
-         }
+        }
 
 #endif
     }
@@ -562,7 +575,7 @@ namespace BRB6.View
 
             if (decimal.TryParse(normalized, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal result))
             {
-                return result; 
+                return result;
             }
 
             return 0m;

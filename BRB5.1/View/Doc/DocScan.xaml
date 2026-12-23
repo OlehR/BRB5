@@ -5,8 +5,6 @@
                           x:Class="BRB6.View.DocScan">
 
     <ContentPage.Resources>
-        <controls:CodeUnitToKeyboardConverter x:Key="CodeUnitToKeyboardConverter" />
-        <!-- Додаємо наш новий конвертер -->
         <controls:ZeroToNullConverter x:Key="ZeroToNullConverter" />
     </ContentPage.Resources>
 
@@ -27,7 +25,9 @@
                                               Text="{Binding ScanData.BarCode}"
                                               x:Name="inputBarCode"
                                               Completed="HandBarCode"
-                                              Keyboard="Numeric"
+                                              ReturnType="Done"
+                                              InputType="Integer"
+                                              SelectAllOnFocus="True"
                                               Placeholder="Штрихкод" />
                     </Frame>
 
@@ -36,6 +36,7 @@
                             <!-- Додано конвертер до поля План -->
                             <controls:CustomEntry Style="{StaticResource EntryStyle}"
                                                   Placeholder="План"
+                                                  InputType="Decimal"
                                                   Text="{Binding ScanData.QuantityOrder, Converter={StaticResource ZeroToNullConverter}}"
                                                   IsReadOnly="True" />
                         </Frame>
@@ -43,6 +44,7 @@
                         <Frame Grid.Column="1" Style="{StaticResource FrameStyle}">
                             <!-- Додано конвертер до поля Заг. к-сть -->
                             <controls:CustomEntry Style="{StaticResource EntryStyle}"
+                                                  InputType="Decimal"
                                                   Text="{Binding ScanData.BeforeQuantity, Converter={StaticResource ZeroToNullConverter}}"
                                                   Placeholder="Заг. к-сть"
                                                   IsReadOnly="True" />
@@ -60,8 +62,10 @@
                                                   Unfocused="UnfocusedInputQ"
                                                   TextChanged="CalcQuantity"
                                                   Completed="CompletedInputQ"
+                                                  ReturnType="Done"
                                                   Placeholder="К-сть"
-                                                  Keyboard="{Binding CodeUnit, Converter={StaticResource CodeUnitToKeyboardConverter}}" />
+                                                  SelectAllOnFocus="True"
+                                                  InputType="Integer" />
                         </Frame>
 
                         <Label Text="{Binding ScanData.NameUnit}" Grid.Column="1" VerticalOptions="Center" HorizontalOptions="Center" Margin="3,0" />
@@ -69,6 +73,7 @@
 
                         <Frame Style="{StaticResource FrameStyle}" Grid.Column="3">
                             <controls:CustomEntry Style="{StaticResource EntryStyle}"
+                                                  InputType="Decimal"
                                                   Text="{Binding ScanData.Coefficient, Converter={StaticResource ZeroToNullConverter}}"
                                                   Placeholder="1"
                                                   IsReadOnly="True" />
@@ -77,6 +82,7 @@
                         <Frame Style="{StaticResource FrameStyle}" Grid.Column="4">
                             <!-- Знак "=" тепер як плейсхолдер, значення конвертується -->
                             <controls:CustomEntry Style="{StaticResource EntryStyle}"
+                                                  InputType="Decimal"
                                                   Text="{Binding ScanData.Quantity, Converter={StaticResource ZeroToNullConverter}}"
                                                   Placeholder="="
                                                   IsReadOnly="True"
@@ -86,20 +92,14 @@
                 </Grid>
 
                 <Grid Grid.Row="2" IsVisible="{Binding IsViewReason}">
-                    <Picker x:Name="ReasonPicker" Title="Оберіть причину"
+                    <Picker x:Name="ReasonPicker"
+                            Title="Оберіть причину"
                             FontSize="18"
-                            IsEnabled="False"
+                            IsEnabled="{Binding HasScanData}"
+                            HandlerChanged="OnReasonPickerHandlerChanged"
                             ItemDisplayBinding="{Binding NameReason}"
-                            SelectedItem="{Binding SelectedReason, Mode=TwoWay}"     
-                            Unfocused="ReasonUnfocus"                       
+                            SelectedItem="{Binding SelectedReason, Mode=TwoWay}"
                             SelectedIndexChanged="ReasonPicker_SelectedIndexChanged" />
-
-                    <Label Text="{Binding SelectedReason.NameReason, FallbackValue='Оберіть причину'}"
-                           VerticalOptions="Center" Margin="4"  FontSize="18" BackgroundColor="White">
-                        <Label.GestureRecognizers>
-                            <TapGestureRecognizer  Tapped="ReasonFocus" />
-                        </Label.GestureRecognizers>
-                    </Label>
                 </Grid>
                 <!-- ПАНЕЛЬ 2: Без фізичної клавіатури (Padding зменшено) -->
                 <Grid  Grid.Row="3" ColumnDefinitions="*,*,*" ColumnSpacing="5" Padding="5" >
@@ -209,7 +209,7 @@
                 </Label>
             </StackLayout>
 
-           
+
         </StackLayout>
     </ContentPage.Content>
 </controls:BaseContentPage>
