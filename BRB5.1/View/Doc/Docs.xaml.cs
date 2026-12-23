@@ -48,7 +48,6 @@ namespace BRB6.View
         public Docs(TypeDoc pTypeDoc )
         {
             Debug.WriteLine($"Error Docs({pTypeDoc.CodeDoc})");
-            NokeyBoard();
             TypeDoc = pTypeDoc;
             Config.BarCode = BarCode;
             BindingContext = this;
@@ -142,7 +141,7 @@ namespace BRB6.View
         private void ZKPO(object sender, EventArgs e)
         {
             IsVisZKPO = !IsVisZKPO;
-            if (IsVisZKPO) ZKPOEntry.Focus();
+            if (IsVisZKPO) Dispatcher.Dispatch(() => ZKPOEntry.FocusForInput());
             else
             { 
                 ZKPOEntry.Text = string.Empty;

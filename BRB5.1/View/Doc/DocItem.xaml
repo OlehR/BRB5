@@ -32,6 +32,7 @@
                 <Frame Style="{StaticResource FrameStyle}">
                     <local:CustomEntry Style="{StaticResource EntryStyle}"
                                           x:Name="DocName"
+                                          InputType="Text"
                                           Placeholder="номер"
                                           Text="{Binding NumberOutInvoice}" >
                     </local:CustomEntry>

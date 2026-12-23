@@ -14,6 +14,9 @@
                         <Frame Style="{StaticResource FrameStyle}">
                             <local:CustomEntry Style="{StaticResource EntryStyle}"
                                                Placeholder="ЗКПО"
+                                               InputType="Integer"
+                                               ReturnType="Done"
+                                               SelectAllOnFocus="True"
                                                Text="{Binding ZKPOstr}"                                          
                                                x:Name="ZKPOEntry"
                                                Completed="FilterDocs" />

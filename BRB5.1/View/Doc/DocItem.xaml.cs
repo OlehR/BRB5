@@ -75,7 +75,6 @@ namespace BRB6.View
         public DocItem(DocVM pDocId, TypeDoc pTypeDoc)
         {
             InitializeComponent();
-            NokeyBoard();
             TypeDoc = pTypeDoc;
             Doc = pDocId;
             HasChanges = Doc.IsNeedSave;
@@ -377,7 +376,7 @@ namespace BRB6.View
                 if (IsVisibleDocF6) DocDate.Focus();
             }
         }
-        private void DocNameFocus(object sender, FocusEventArgs e) {  DocName.Focus(); }
+        private void DocNameFocus(object sender, FocusEventArgs e) { Dispatcher.Dispatch(() => DocName.FocusForInput()); }
         private async void F5Act(object sender, EventArgs e)
         {
             if(TypeDoc.KindDoc==eKindDoc.Lot||TypeDoc.IsViewAct)  await Navigation.PushAsync(new Act(Doc, TypeDoc));
