@@ -766,8 +766,10 @@ and bc.BarCode=?
 from Doc d 
  left join Warehouse  Wh on d.CodeWarehouse = wh.number 
  left join (select NumberDoc,max(DTUpdate) as DTUpdate from DocWares dw where TypeDoc = {pTypeDoc.CodeDoc} group by NumberDoc) dwu on  dwu.numberdoc=d.numberdoc
-                                where TypeDoc = {pTypeDoc.CodeDoc} and DateDoc >= date(datetime(CURRENT_TIMESTAMP,'-{pTypeDoc.DayBefore} day'))"
-                };
+                                where TypeDoc = {pTypeDoc.CodeDoc} and DateDoc >= date(datetime(CURRENT_TIMESTAMP,'-{pTypeDoc.DayBefore} day'))",
+                                eKindDoc.ExpirationDate => "select count(*) from DocWaresExpiration where DATE(DateDoc) = DATE('now')"
+            
+            };
                 if(!string.IsNullOrEmpty(Res))
                 Res = db.ExecuteScalar<string>(Sql);
             }
@@ -1468,7 +1470,7 @@ DE.ExpirationDateInput, DE.QuantityInput, CURRENT_DATE DateDoc
             return c > 0;
         }
 
-        public IEnumerable<DocWaresExpiration> GetDocWaresExpiration(string pNumberDoc)
+        public IEnumerable<DocWaresExpiration> GetDocWaresExpiration(string pNumberDoc=null)
         {
             string sql = "select * from DocWaresExpiration where DATE(DateDoc) = DATE('now') --and NumberDoc=?";
             return db.Query<DocWaresExpiration>(sql);//, pNumberDoc);

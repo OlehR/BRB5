@@ -229,7 +229,7 @@ namespace BRB6.View
             //{
             Task.Run(async () =>
             {
-                var D = db.GetDocWaresExpiration("");
+                var D = db.GetDocWaresExpiration();
                 var r = await c.SaveExpirationDate(new BRB5.Model.DB.DocWaresExpirationSave() { CodeWarehouse = Config.CodeWarehouse, NumberDoc = "", Wares = D });
                 var toast = Toast.Make("Збереження: " + r.TextError, ToastDuration.Long, 14);
                 MainThread.BeginInvokeOnMainThread(async () => await toast.Show());
@@ -241,7 +241,7 @@ namespace BRB6.View
 
         protected override bool OnBackButtonPressed()
         {          
-            var unsavedData = db.GetDocWaresExpiration("");
+            var unsavedData = db.GetDocWaresExpiration();
 
             if (unsavedData != null && unsavedData.Any())
             {
