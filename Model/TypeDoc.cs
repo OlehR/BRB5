@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Text;
 
 namespace BRB5
@@ -7,7 +8,7 @@ namespace BRB5
     public enum eKindDoc { NotDefined=0, Normal=1, Simple=2, PriceCheck=3, RaitingDoc=4, RaitingTempate=5, RaitingTemplateCreate=6, PlanCheck=7, ExpirationDate=8, LotsCheck=9, Lot=10, NormalNoEdit=11,DocCheck=12,ScanBarCode=13}
     public enum eGroup { NotDefined, Price,Doc,Raiting, FixedAssets, СollectionOfGoods, Lot, ExpirationDate }
     public enum eTypeReplenishment {None/*Відсутне*/,Input /*Вручну*/,Auto /* Проставляємо 1*/ }
-    public class TypeDoc
+    public class TypeDoc : INotifyPropertyChanged
     {
         public eGroup Group {  get; set; }
         public int CodeDoc { get; set; }
@@ -123,5 +124,36 @@ namespace BRB5
         public bool IsOffLine { get; set; } = false;
         public bool IsControlRest { get; set; } = false;
 
+        private string _notSaveDoc;
+        /// <summary>
+        /// Текст для індикатора (наприклад, "12" або "23/30")
+        /// </summary>
+        public string NotSaveDoc
+        {
+            get => _notSaveDoc;
+            set
+            {
+                if (_notSaveDoc != value)
+                {
+                    _notSaveDoc = value;
+                    OnPropertyChanged(nameof(NotSaveDoc));
+                    OnPropertyChanged(nameof(IsShowNotSaveDoc));
+                }
+            }
+        }
+
+        /// <summary>
+        /// Показувати бульбашку тільки для кнопок переходу на сторінки (не груп) і коли є дані, відмінні від "0"
+        /// </summary>
+        public bool IsShowNotSaveDoc =>
+            KindDoc != eKindDoc.NotDefined &&
+            !string.IsNullOrWhiteSpace(NotSaveDoc) &&
+            NotSaveDoc.Trim() != "0";
+
+        public event PropertyChangedEventHandler PropertyChanged;
+        protected virtual void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
     }
 }
