@@ -74,9 +74,18 @@
                         <ViewCell>
                             <ViewCell.View>
                                 <ContentView Padding="5,5,5,0">
-                                    <Border BackgroundColor="#E0E0E0" StrokeShape="RoundRectangle 8" StrokeThickness="0" Padding="5">                                        
-                                        <Label Text="{Binding NameDoc}" TextColor="{AppThemeBinding Light='#000000', Dark='#FFFFFF'}" 
-                                               FontSize="Large"  HorizontalOptions="Center"/>
+                                    <Border BackgroundColor="#E0E0E0" StrokeShape="RoundRectangle 8" StrokeThickness="0" Padding="5">
+                                        <Grid VerticalOptions="Center">
+                                            <Label Text="{Binding NameDoc}" TextColor="{AppThemeBinding Light='#000000', Dark='#FFFFFF'}"
+                                                   FontSize="Large" HorizontalOptions="Center" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+
+                                            <Border BackgroundColor="#E6A800" StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="10,2"
+                                                    HorizontalOptions="End" VerticalOptions="Center" InputTransparent="True" ZIndex="1" 
+                                                    IsVisible="{Binding IsShowNotSaveDoc}" >
+                                                <Label Text="{Binding NotSaveDoc}" TextColor="#FFFFFF" FontSize="Medium" FontAttributes="None" 
+                                                       HorizontalOptions="Center" VerticalOptions="Center" LineBreakMode="NoWrap" />
+                                            </Border>
+                                        </Grid>
                                     </Border>
                                 </ContentView>
                             </ViewCell.View>

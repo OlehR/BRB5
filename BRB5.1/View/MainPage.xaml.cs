@@ -15,6 +15,7 @@ namespace BRB6
     public partial class MainPage 
     {
         public ObservableCollection<TypeDoc> OCTypeDoc { get; set; }
+        private CancellationTokenSource _notSaveDocCts;
         Connector c;
         DB db;
         BL.BL Bl;
@@ -86,8 +87,7 @@ namespace BRB6
                 {                    
                     Dispatcher.Dispatch(() =>
                     {
-                        OCTypeDoc?.Clear();
-                        foreach (var i in c.GetTypeDoc(Config.Role, Config.LoginServer)) OCTypeDoc.Add(i);
+                        ShowMenuItems(c.GetTypeDoc(Config.Role, Config.LoginServer), false, true);
 
 #if IOS          
                         var screenHeight = DeviceDisplay.MainDisplayInfo.Height / DeviceDisplay.MainDisplayInfo.Density;
@@ -97,7 +97,6 @@ namespace BRB6
 
                         SLLogin.IsVisible = false;
                         ListDocs.IsVisible = true;
-                        ExitLabel.IsVisible = true;
                     });
                     Bl.OnButtonLogin(Login, Password, DeviceInfo.Platform == DevicePlatform.Android);
 
@@ -184,12 +183,8 @@ namespace BRB6
                 case eKindDoc.NotDefined:
                     Dispatcher.Dispatch(() =>
                     {
-                        OCTypeDoc?.Clear();
-                        var r = c.GetTypeDoc(Config.Role, Config.LoginServer, vTypeDoc.Group).Where(x => x.KindDoc != eKindDoc.NotDefined);                        
-                        foreach (var i in r) OCTypeDoc.Add(i);
-
-                        IsVisibleBack = true;
-                        ExitLabel.IsVisible = false;
+                        var r = c.GetTypeDoc(Config.Role, Config.LoginServer, vTypeDoc.Group).Where(x => x.KindDoc != eKindDoc.NotDefined);
+                        ShowMenuItems(r, true, false);
                     });
                     break;
                 default:
@@ -280,13 +275,8 @@ namespace BRB6
             }
             if (CurrentTypeDoc != null)
             {
-                OCTypeDoc?.Clear();
-
                 var r = c.GetTypeDoc(Config.Role, Config.LoginServer, CurrentTypeDoc.Group).Where(x => x.KindDoc != eKindDoc.NotDefined);
-                foreach (var i in r) OCTypeDoc.Add(i);
-
-                IsVisibleBack = true;
-                ExitLabel.IsVisible = false;
+                ShowMenuItems(r, true, false);
             }           
 
 //#if ANDROID
@@ -307,6 +297,7 @@ namespace BRB6
         protected override void OnDisappearing()  
         {  
             base.OnDisappearing();
+            CancelNotSaveDocLoad();
             if (IsVisScan) BarcodeScaner.CameraEnabled = false;
         }
         protected override bool OnBackButtonPressed()
@@ -322,6 +313,7 @@ namespace BRB6
 
         private void OnAuthorizationClicked(object sender, EventArgs e)
         {
+            CancelNotSaveDocLoad();
             ListDocs.IsVisible = false;
             ExitLabel.IsVisible = false;
             SLLogin.IsVisible = true;
@@ -331,11 +323,62 @@ namespace BRB6
             CurrentTypeDoc = null;
             Dispatcher.Dispatch(() =>
             {
-                IsVisibleBack = false;
-                ExitLabel.IsVisible = true;
-                OCTypeDoc?.Clear();
-                var r = c.GetTypeDoc(Config.Role, Config.LoginServer);
-                foreach (var i in r) OCTypeDoc.Add(i);
+                ShowMenuItems(c.GetTypeDoc(Config.Role, Config.LoginServer), false, true);
+            });
+        }
+
+        private void CancelNotSaveDocLoad()
+        {
+            _notSaveDocCts?.Cancel();
+            _notSaveDocCts?.Dispose();
+            _notSaveDocCts = null;
+        }
+
+        private void ShowMenuItems(IEnumerable<TypeDoc> pItems, bool pIsVisibleBack, bool pIsVisibleExit)
+        {
+            CancelNotSaveDocLoad();
+            var cts = new CancellationTokenSource();
+            _notSaveDocCts = cts;
+
+            var items = pItems?.ToList() ?? [];
+
+            OCTypeDoc?.Clear();
+            foreach (var item in items)
+                OCTypeDoc.Add(item);
+
+            IsVisibleBack = pIsVisibleBack;
+            ExitLabel.IsVisible = pIsVisibleExit;
+
+            _ = LoadNotSaveDocAsync(items, cts.Token);
+        }
+
+        private async Task LoadNotSaveDocAsync(List<TypeDoc> pItems, CancellationToken pToken)
+        {
+            var docItems = pItems.Where(x => x.KindDoc != eKindDoc.NotDefined).ToList();
+            if (docItems.Count == 0 || db == null)
+                return;
+
+            await Task.Run(() =>
+            {
+                foreach (var item in docItems)
+                {
+                    if (pToken.IsCancellationRequested)
+                        return;
+
+                    var value = db.GetNotSaveDoc(item);
+
+                    if (pToken.IsCancellationRequested)
+                        return;
+
+                    if (item.NotSaveDoc != value)
+                    {
+                        MainThread.BeginInvokeOnMainThread(() =>
+                        {
+                            if (!pToken.IsCancellationRequested)
+                                item.NotSaveDoc = value;
+                        });
+                    }
+                }
             });
         }
 
