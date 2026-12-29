@@ -114,7 +114,7 @@ namespace BRB6
 
         public void DisplayAlert(string title, string message, string cancel)
         {
-            Dispatcher.Dispatch(() => DisplayAlert(title, message, cancel));
+            Dispatcher.Dispatch(() => base.DisplayAlert(title, message, cancel));
         }
         public void ShowToast(string message, bool isLong = false)
         {
