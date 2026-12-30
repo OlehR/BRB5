@@ -761,11 +761,10 @@ and bc.BarCode=?
             {
                 string Sql = pTypeDoc.KindDoc switch
                 {
-                    eKindDoc.PriceCheck => @"select  count(*) from LogPrice WHERE  Status<= 0 AND date(DTInsert) > date('now','-1 day')",
+                    eKindDoc.PriceCheck => @"select  count(*) from LogPrice WHERE  IsSend<= 0 AND date(DTInsert) > date('now','-1 day')",
                     eKindDoc.Normal => $@"select count( case when dwu.DTUpdate>coalesce( d.DTUpdate, '0001-01-01')  then 1 else 0 end) 
 from Doc d 
- left join Warehouse  Wh on d.CodeWarehouse = wh.number 
- left join (select NumberDoc,max(DTUpdate) as DTUpdate from DocWares dw where TypeDoc = {pTypeDoc.CodeDoc} group by NumberDoc) dwu on  dwu.numberdoc=d.numberdoc
+ join (select NumberDoc,max(DTUpdate) as DTUpdate from DocWares dw where TypeDoc = {pTypeDoc.CodeDoc} group by NumberDoc) dwu on  dwu.numberdoc=d.numberdoc
                                 where TypeDoc = {pTypeDoc.CodeDoc} and DateDoc >= date(datetime(CURRENT_TIMESTAMP,'-{pTypeDoc.DayBefore} day'))",
                                 eKindDoc.ExpirationDate => "select count(*) from DocWaresExpiration where DATE(DateDoc) = DATE('now')",
                                 _ => null
